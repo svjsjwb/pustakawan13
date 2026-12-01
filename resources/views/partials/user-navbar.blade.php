@@ -71,7 +71,7 @@
                                 stroke-width="2.5">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
-                            <span>Tandai Selesai</span>
+                            <span>Tandai Semua Dibaca</span>
                         </button>
                     </div>
 

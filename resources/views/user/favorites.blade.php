@@ -248,7 +248,7 @@
         <h1>Favorit Saya</h1>
         <p class="ufav-summary"><span id="favCountNum">{{ $books->count() }}</span> buku tersimpan</p>
     </div>
-    <a href="{{ route('user.catalog') }}" class="ufav-add-link" id="favHeaderAddBtn">+ Tambah dari Katalog</a>
+    <a href="{{ route('user.catalog') }}" class="ufav-add-link {{ $books->isEmpty() ? 'ufav-hidden' : '' }}" id="favHeaderAddBtn">+ Tambah dari Katalog</a>
 </header>
 
 {{-- Container Empty State (Tampil jika kosong, atau muncul dengan animasi saat buku terakhir dihapus) --}}
@@ -456,6 +456,8 @@ function removeFav(btn, bookId) {
 
             // 2. Jika seluruh buku favorit telah dihapus, transisi halus ke empty state (tanpa reload layar)
             if (remainingCards.length === 0) {
+                const headerAddBtn = document.getElementById('favHeaderAddBtn');
+                if (headerAddBtn) headerAddBtn.classList.add('ufav-hidden');
                 const listContainer = document.getElementById('favListContainer');
                 const emptyContainer = document.getElementById('favEmptyStateContainer');
                 if (listContainer) {
@@ -499,6 +501,8 @@ function removeFavoriteCardFromList(card) {
         if (countNum) countNum.textContent = remainingCards.length;
 
         if (remainingCards.length === 0) {
+            const headerAddBtn = document.getElementById('favHeaderAddBtn');
+            if (headerAddBtn) headerAddBtn.classList.add('ufav-hidden');
             const listContainer = document.getElementById('favListContainer');
             const emptyContainer = document.getElementById('favEmptyStateContainer');
             if (listContainer) {

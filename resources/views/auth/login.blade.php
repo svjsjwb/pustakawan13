@@ -8,167 +8,8 @@
     <meta name="description" content="Login ke sistem perpustakaan Tiga Serangkai.">
     <meta name="color-scheme" content="dark light">
     <link rel="preload" as="image" href="{{ asset('images/bg-ts.jpeg') }}" fetchpriority="high">
-    <style>
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden !important;
-            overscroll-behavior: none;
-            background: #020f10;
-            font-family: Inter, "Segoe UI", Arial, sans-serif;
-            /* TIDAK ADA opacity:0 / visibility:hidden / transition di sini */
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
-
-        /* Block semua CSS keyframe dari register.css yang menyebabkan flash/blur pada refresh */
-        .login-page,
-        .login-background,
-        .login-container,
-        .login-card,
-        .login-intro,
-        .intro-content {
-            animation: none !important;
-            filter: none !important;
-        }
-
-        /* Login page: full viewport, no scroll */
-        .login-page {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            min-height: 100vh;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
-            padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-        }
-
-        /* Responsive: medium-short screen (laptops ~768px height) */
-        @media (max-height: 780px) {
-            .login-page {
-                padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)) !important;
-            }
-
-            .login-container {
-                min-height: 520px !important;
-            }
-
-            .login-intro {
-                padding: 36px 40px !important;
-            }
-
-            .login-logo {
-                width: 90px !important;
-                height: 90px !important;
-                margin-bottom: 16px !important;
-            }
-
-            .login-panel {
-                padding: 32px 30px !important;
-            }
-
-            .login-header h2 {
-                font-size: 28px !important;
-            }
-
-            .form-group {
-                margin-bottom: 12px !important;
-            }
-        }
-
-        /* Responsive: very short screen (height <= 600px) */
-        @media (max-height: 600px) {
-            .login-page {
-                padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
-                overflow-y: auto !important;
-            }
-
-            .login-container {
-                min-height: 460px !important;
-            }
-
-            .login-intro {
-                padding: 22px 28px !important;
-            }
-
-            .login-logo {
-                width: 70px !important;
-                height: 70px !important;
-                margin-bottom: 10px !important;
-            }
-
-            .login-panel {
-                padding: 20px 22px !important;
-            }
-
-            .login-header h2 {
-                font-size: 24px !important;
-            }
-
-            .form-group {
-                margin-bottom: 8px !important;
-            }
-        }
-
-        /* Responsive: tablet */
-        @media (max-width: 900px) {
-            .login-page {
-                height: 100vh !important;
-                height: 100dvh !important;
-                overflow: hidden !important;
-            }
-
-            .login-container {
-                grid-template-columns: 1fr !important;
-                max-width: 430px !important;
-            }
-
-            .login-intro {
-                display: none !important;
-            }
-
-            .login-panel {
-                padding: 24px 20px !important;
-                border-left: none !important;
-            }
-        }
-
-        /* Responsive: mobile */
-        @media (max-width: 480px) {
-            .login-page {
-                height: 100vh !important;
-                height: 100dvh !important;
-                overflow: hidden !important;
-                padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
-            }
-
-            .login-container {
-                border-radius: 18px !important;
-            }
-
-            .login-panel {
-                padding: 18px 16px !important;
-            }
-
-            .login-header h2 {
-                font-size: 22px !important;
-            }
-
-            .form-group {
-                margin-bottom: 7px !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet"
+        href="{{ asset('css/login.css') }}?v={{ file_exists(public_path('css/login.css')) ? filemtime(public_path('css/login.css')) : '1.0' }}">
     <link rel="stylesheet"
         href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -332,6 +173,135 @@
             </section>
         </div>
     </main>
+
+    {{-- Modal Verifikasi Cloudflare Turnstile --}}
+    <div id="captchaModal" class="captcha-modal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="captchaModalTitle">
+        <div class="captcha-box">
+            <button type="button" class="captcha-close" id="captchaCloseBtn"
+                aria-label="Tutup verifikasi CAPTCHA">&times;</button>
+            <h3 id="captchaModalTitle" class="captcha-title">Verifikasi Keamanan</h3>
+            <p class="captcha-subtitle">Selesaikan verifikasi di bawah ini sebelum melanjutkan login.</p>
+            <div id="turnstileWidget" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+            <p id="captchaStatus" class="captcha-status" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script>
+        (function() {
+            var loginForm = document.getElementById('loginForm');
+            var turnstileInput = document.getElementById('turnstileResponse');
+            var captchaModal = document.getElementById('captchaModal');
+            var captchaCloseBtn = document.getElementById('captchaCloseBtn');
+            var turnstileContainer = document.getElementById('turnstileWidget');
+            var captchaStatus = document.getElementById('captchaStatus');
+            if (!loginForm || !turnstileInput || !captchaModal || !turnstileContainer) return;
+
+            var siteKey = turnstileContainer.getAttribute('data-sitekey') || '';
+            var widgetId = null;
+            var isSubmittingAfterCaptcha = false;
+
+            function setStatus(message, type) {
+                if (!captchaStatus) return;
+                captchaStatus.textContent = message || '';
+                captchaStatus.classList.remove('is-success', 'is-error');
+                if (type === 'success') captchaStatus.classList.add('is-success');
+                if (type === 'error') captchaStatus.classList.add('is-error');
+            }
+
+            function closeCaptchaModal() {
+                captchaModal.classList.remove('active');
+                captchaModal.setAttribute('aria-hidden', 'true');
+            }
+
+            function renderOrResetTurnstile() {
+                if (!siteKey) {
+                    setStatus('Konfigurasi Turnstile Site Key belum tersedia.', 'error');
+                    return;
+                }
+                if (typeof window.turnstile === 'undefined') {
+                    setStatus('Memuat verifikasi keamanan...', '');
+                    window.setTimeout(function() {
+                        if (captchaModal.classList.contains('active')) {
+                            renderOrResetTurnstile();
+                        }
+                    }, 250);
+                    return;
+                }
+
+                if (widgetId === null) {
+                    setStatus('', '');
+                    widgetId = window.turnstile.render(turnstileContainer, {
+                        sitekey: siteKey,
+                        theme: 'light',
+                        callback: function(token) {
+                            turnstileInput.value = token;
+                            setStatus('Verifikasi berhasil. Memproses login...', 'success');
+                            isSubmittingAfterCaptcha = true;
+                            window.setTimeout(function() {
+                                closeCaptchaModal();
+                                loginForm.submit();
+                            }, 250);
+                        },
+                        'expired-callback': function() {
+                            turnstileInput.value = '';
+                            isSubmittingAfterCaptcha = false;
+                            setStatus('Verifikasi kedaluwarsa. Silakan ulangi.', 'error');
+                            if (widgetId !== null) window.turnstile.reset(widgetId);
+                        },
+                        'error-callback': function() {
+                            turnstileInput.value = '';
+                            isSubmittingAfterCaptcha = false;
+                            setStatus('Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.', 'error');
+                        }
+                    });
+                } else {
+                    turnstileInput.value = '';
+                    setStatus('', '');
+                    window.turnstile.reset(widgetId);
+                }
+            }
+
+            function openCaptchaModal() {
+                captchaModal.classList.add('active');
+                captchaModal.setAttribute('aria-hidden', 'false');
+                renderOrResetTurnstile();
+            }
+
+            loginForm.addEventListener('submit', function(event) {
+                if (isSubmittingAfterCaptcha && turnstileInput.value) {
+                    return;
+                }
+                event.preventDefault();
+                openCaptchaModal();
+            });
+
+            if (captchaCloseBtn) {
+                captchaCloseBtn.addEventListener('click', function() {
+                    isSubmittingAfterCaptcha = false;
+                    turnstileInput.value = '';
+                    closeCaptchaModal();
+                });
+            }
+
+            captchaModal.addEventListener('click', function(event) {
+                if (event.target === captchaModal) {
+                    isSubmittingAfterCaptcha = false;
+                    turnstileInput.value = '';
+                    closeCaptchaModal();
+                }
+            });
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && captchaModal.classList.contains('active')) {
+                    isSubmittingAfterCaptcha = false;
+                    turnstileInput.value = '';
+                    closeCaptchaModal();
+                }
+            });
+        })();
+    </script>
 
     <script>
         (function() {

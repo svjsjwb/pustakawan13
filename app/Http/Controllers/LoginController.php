@@ -39,16 +39,20 @@ class LoginController extends Controller
         ]);
 
         try {
-            $captchaResponse = Http::asForm()
-                ->timeout(10)
-                ->post(
-                    'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-                    [
-                        'secret' => config('services.turnstile.secret_key'),
-                        'response' => $request->input('cf-turnstile-response'),
-                        'remoteip' => $request->ip(),
-                    ]
-                );
+            $caBundle = 'C:\\laragon\\etc\\ssl\\cacert.pem';
+            $httpRequest = Http::asForm()->timeout(10);
+            if (is_file($caBundle)) {
+                $httpRequest = $httpRequest->withOptions(['verify' => $caBundle]);
+            }
+
+            $captchaResponse = $httpRequest->post(
+                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                [
+                    'secret' => config('services.turnstile.secret_key'),
+                    'response' => $request->input('cf-turnstile-response'),
+                    'remoteip' => $request->ip(),
+                ]
+            );
 
             $captchaResult = $captchaResponse->json();
         } catch (\Throwable $e) {
