@@ -291,8 +291,9 @@ body {
     margin-bottom: 6px;
 }
 
-/* Login-scoped overrides: higher specificity than register.css flat selectors */
-.login-panel .input-wrapper {
+/* Login & auth-card scoped overrides: higher specificity than register.css flat selectors */
+.login-panel .input-wrapper,
+.auth-card-panel .input-wrapper {
     position: relative;
     display: flex;
     align-items: center;
@@ -305,13 +306,15 @@ body {
     transform: none !important;
 }
 
-.login-panel .input-wrapper:focus-within {
+.login-panel .input-wrapper:focus-within,
+.auth-card-panel .input-wrapper:focus-within {
     border-color: #1f706e;
     box-shadow: 0 0 0 3px rgba(31, 112, 110, 0.10);
     transform: none !important;
 }
 
-.login-panel .input-icon {
+.login-panel .input-icon,
+.auth-card-panel .input-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -322,18 +325,21 @@ body {
     transition: color 0.2s ease;
 }
 
-.login-panel .input-wrapper:focus-within .input-icon {
+.login-panel .input-wrapper:focus-within .input-icon,
+.auth-card-panel .input-wrapper:focus-within .input-icon {
     color: #1f706e;
 }
 
-.login-panel .input-icon svg {
+.login-panel .input-icon svg,
+.auth-card-panel .input-icon svg {
     width: 17px;
     height: 17px;
     stroke: currentColor;
     flex-shrink: 0;
 }
 
-.login-panel .input-wrapper input {
+.login-panel .input-wrapper input,
+.auth-card-panel .input-wrapper input {
     width: 100%;
     height: 100%;
     padding: 0 14px 0 0;
@@ -346,16 +352,19 @@ body {
     box-sizing: border-box;
 }
 
-.login-panel .input-wrapper.has-toggle input {
+.login-panel .input-wrapper.has-toggle input,
+.auth-card-panel .input-wrapper.has-toggle input {
     padding-right: 42px;
 }
 
-.login-panel .input-wrapper input::placeholder {
+.login-panel .input-wrapper input::placeholder,
+.auth-card-panel .input-wrapper input::placeholder {
     color: #94a3b8;
     font-size: 12.5px;
 }
 
-.login-panel .input-wrapper input:focus {
+.login-panel .input-wrapper input:focus,
+.auth-card-panel .input-wrapper input:focus {
     outline: none;
     border: none;
     box-shadow: none;
@@ -813,6 +822,13 @@ main.login-page {
 
 #captchaStatus.is-error {
     color: #dc2626;
+}
+
+#turnstileWidget {
+    position: relative;
+    min-height: 65px;
+    overflow: hidden;
+    max-height: 80px;
 }
 
 @media (max-width: 480px) {

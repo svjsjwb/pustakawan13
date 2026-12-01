@@ -148,7 +148,7 @@
                         <span></span>
                     </div>
 
-                    <a href="{{ route('google.redirect') }}" class="google-button" id="googleLoginBtn">
+                    <button type="button" class="google-button" id="googleLoginBtn">
                         <span class="google-icon">
                             <svg width="18" height="18" viewBox="0 0 24 24">
                                 <path fill="#4285F4"
@@ -162,7 +162,7 @@
                             </svg>
                         </span>
                         <span>Login dengan Google</span>
-                    </a>
+                    </button>
 
                     <div class="register-text">
                         <span>Belum punya akun?</span>
@@ -201,6 +201,7 @@
             var siteKey = turnstileContainer.getAttribute('data-sitekey') || '';
             var widgetId = null;
             var isSubmittingAfterCaptcha = false;
+            turnstileInput.value = '';
 
             function setStatus(message, type) {
                 if (!captchaStatus) return;
@@ -213,6 +214,14 @@
             function closeCaptchaModal() {
                 captchaModal.classList.remove('active');
                 captchaModal.setAttribute('aria-hidden', 'true');
+            }
+
+            function resetCaptcha() {
+                isSubmittingAfterCaptcha = false;
+                turnstileInput.value = '';
+                if (widgetId !== null) {
+                    window.turnstile.reset(widgetId);
+                }
             }
 
             function renderOrResetTurnstile() {
@@ -236,24 +245,51 @@
                         sitekey: siteKey,
                         theme: 'light',
                         callback: function(token) {
+                            if (isSubmittingAfterCaptcha) return;
+                            if (turnstileInput.value) return;
+                            
                             turnstileInput.value = token;
                             setStatus('Verifikasi berhasil. Memproses login...', 'success');
                             isSubmittingAfterCaptcha = true;
+                            
+                            var loginFlow = sessionStorage.getItem('login_flow');
+                            
                             window.setTimeout(function() {
                                 closeCaptchaModal();
-                                loginForm.submit();
+                                
+                                if (loginFlow === 'google') {
+                                    sessionStorage.removeItem('login_flow');
+                                    var googleForm = document.createElement('form');
+                                    googleForm.method = 'POST';
+                                    googleForm.action = '{{ route("google.verify") }}';
+                                    googleForm.style.display = 'none';
+                                    
+                                    var csrfInput = document.createElement('input');
+                                    csrfInput.type = 'hidden';
+                                    csrfInput.name = '_token';
+                                    csrfInput.value = '{{ csrf_token() }}';
+                                    
+                                    var tokenInput = document.createElement('input');
+                                    tokenInput.type = 'hidden';
+                                    tokenInput.name = 'cf-turnstile-response';
+                                    tokenInput.value = token;
+                                    
+                                    googleForm.appendChild(csrfInput);
+                                    googleForm.appendChild(tokenInput);
+                                    document.body.appendChild(googleForm);
+                                    googleForm.submit();
+                                } else {
+                                    loginForm.submit();
+                                }
                             }, 250);
                         },
                         'expired-callback': function() {
-                            turnstileInput.value = '';
-                            isSubmittingAfterCaptcha = false;
                             setStatus('Verifikasi kedaluwarsa. Silakan ulangi.', 'error');
-                            if (widgetId !== null) window.turnstile.reset(widgetId);
+                            resetCaptcha();
                         },
                         'error-callback': function() {
-                            turnstileInput.value = '';
-                            isSubmittingAfterCaptcha = false;
                             setStatus('Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.', 'error');
+                            resetCaptcha();
                         }
                     });
                 } else {
@@ -279,27 +315,34 @@
 
             if (captchaCloseBtn) {
                 captchaCloseBtn.addEventListener('click', function() {
-                    isSubmittingAfterCaptcha = false;
-                    turnstileInput.value = '';
+                    resetCaptcha();
                     closeCaptchaModal();
                 });
             }
 
             captchaModal.addEventListener('click', function(event) {
                 if (event.target === captchaModal) {
-                    isSubmittingAfterCaptcha = false;
-                    turnstileInput.value = '';
+                    resetCaptcha();
                     closeCaptchaModal();
                 }
             });
 
             document.addEventListener('keydown', function(event) {
                 if (event.key === 'Escape' && captchaModal.classList.contains('active')) {
-                    isSubmittingAfterCaptcha = false;
-                    turnstileInput.value = '';
+                    resetCaptcha();
                     closeCaptchaModal();
                 }
             });
+
+            var googleLoginBtn = document.getElementById('googleLoginBtn');
+            if (googleLoginBtn) {
+                googleLoginBtn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    resetCaptcha();
+                    sessionStorage.setItem('login_flow', 'google');
+                    openCaptchaModal();
+                });
+            }
         })();
     </script>
 
