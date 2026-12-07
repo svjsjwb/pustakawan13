@@ -106,9 +106,11 @@
 
     {{-- Bottom Bar & Copyright --}}
     <div class="footer-bottom-wrap">
-        <div class="footer-copyright">
-            &copy; {{ date('Y') }} Perpustakaan Tiga Serangkai. All rights reserved.
-        </div>
+        @if (request()->routeIs('landing'))
+            <div class="footer-copyright">
+                &copy; {{ date('Y') }} Perpustakaan Tiga Serangkai. <span class="footer-rights-reserved">All rights reserved.</span>
+            </div>
+        @endif
 
         {{-- Leaf decoration watermark --}}
         <div class="footer-leaf-decor" aria-hidden="true">

@@ -2,7 +2,7 @@
  @section('title', 'Peminjaman Buku – Perpustakaan Tiga Serangkai')
 
  @push('styles')
-     <link rel="stylesheet" href="{{ asset('css/user-loans.css') }}">
+     <link rel="stylesheet" href="{{ asset('css/user-loans.css') }}?v={{ file_exists(public_path('css/user-loans.css')) ? filemtime(public_path('css/user-loans.css')) : time() }}">
      {{-- Flatpickr date picker --}}
      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
      <style>
@@ -637,10 +637,23 @@
          }
 
          .ext-preview-key {
+             display: inline-flex;
+             align-items: center;
+             gap: 6px;
              font-size: 12px;
              font-weight: 600;
              color: #0f766e;
              opacity: 0.85;
+         }
+
+         .ext-preview-key svg {
+             width: 14px;
+             height: 14px;
+             flex: 0 0 14px;
+             stroke: currentColor;
+             stroke-width: 1.8;
+             stroke-linecap: round;
+             stroke-linejoin: round;
          }
 
          .ext-preview-val {
@@ -700,12 +713,14 @@
              }
 
              .ext-modal-card {
+                 width: 100%;
+                 box-sizing: border-box;
                  border-radius: 18px;
                  max-height: calc(100dvh - 24px);
              }
 
              .ext-modal-header {
-                 padding: 16px 18px;
+                 padding: 9px 12px;
              }
 
              .ext-modal-header-left {
@@ -713,9 +728,9 @@
              }
 
              .ext-modal-header-icon {
-                 width: 38px;
-                 height: 38px;
-                 border-radius: 12px;
+                 width: 32px;
+                 height: 32px;
+                 border-radius: 9px;
              }
 
              .ext-modal-header h3 {
@@ -727,18 +742,100 @@
              }
 
              .ext-modal-body {
-                 padding: 16px 18px;
+                 padding: 8px 12px;
              }
 
              .ext-modal-footer {
-                 padding: 10px 14px;
-                 gap: 8px;
+                 padding: 5px 8px;
+                 gap: 4px;
              }
 
-             .ext-btn-cancel,
-             .ext-btn-submit {
-                 padding: 8px 12px;
+             .ext-btn-back-text {
+                 padding: 6px 5px;
+                 font-size: 11.5px;
              }
+
+             .ext-modal-footer .ext-btn-cancel,
+             .ext-modal-footer .ext-btn-submit {
+                 min-height: 34px;
+                 padding: 6px 9px;
+                 font-size: 12px;
+                 line-height: 1.1;
+             }
+
+             .ext-modal-footer .ext-btn-submit { gap: 5px; }
+             .ext-modal-footer .ext-btn-submit svg { width: 13px; height: 13px; flex: 0 0 13px; }
+             .ext-modal-footer .ext-btn-cancel {
+                 height: 28px !important;
+                 min-height: 28px !important;
+                 padding: 2px 8px;
+                 line-height: 1;
+                 box-sizing: border-box;
+             }
+
+             .ext-info-grid {
+                 gap: 6px;
+                 margin-bottom: 8px;
+             }
+
+             .ext-info-box {
+                 padding: 6px 9px;
+             }
+
+             .ext-datepicker-section {
+                 margin-bottom: 6px;
+             }
+
+             .ext-datepicker-input-wrap input[type="text"],
+             .ext-datepicker-input-wrap input[type="date"] {
+                 height: 44px;
+             }
+
+             .ext-reason-section {
+                 margin-top: 6px;
+             }
+
+             .ext-reason-section textarea {
+                 padding: 7px 10px;
+             }
+
+             .flatpickr-calendar,
+             .flatpickr-calendar.ext-calendar-centered {
+                 width: min(260px, calc(100vw - 36px)) !important;
+                 max-width: calc(100vw - 36px) !important;
+                 border-radius: 14px !important;
+             }
+
+             .flatpickr-months .flatpickr-month {
+                 height: 36px !important;
+             }
+
+             .flatpickr-weekdays,
+             .flatpickr-weekday {
+                 height: 24px !important;
+                 line-height: 24px !important;
+             }
+
+             .flatpickr-weekday {
+                 font-size: 11px !important;
+             }
+
+             .flatpickr-days {
+                 padding: 2px 3px 5px !important;
+             }
+
+             .flatpickr-day {
+                 height: 26px !important;
+                 line-height: 26px !important;
+                 font-size: 11px !important;
+             }
+
+             .ext-calendar-month-control,
+             .ext-calendar-year-control { height: 30px; }
+
+             .ext-calendar-month-label,
+             .ext-calendar-year-label { height: 28px; font-size: 12px; }
+
          }
 
          .ext-btn-cancel {
@@ -1063,15 +1160,15 @@
 
          @media (max-width: 360px) {
              .flatpickr-calendar {
-                 width: min(276px, calc(100vw - 24px)) !important;
+                 width: min(260px, calc(100vw - 36px)) !important;
              }
 
              .ext-calendar-navigation-group {
-                 gap: 8px;
+                 gap: 6px;
              }
 
              .flatpickr-months .flatpickr-month {
-                 height: 44px !important;
+                 height: 36px !important;
              }
 
              .flatpickr-current-month {
@@ -1085,8 +1182,8 @@
              }
 
              .flatpickr-day {
-                 height: 32px !important;
-                 line-height: 32px !important;
+                 height: 26px !important;
+                 line-height: 26px !important;
              }
 
              .ext-calendar-year-control {
@@ -1102,7 +1199,7 @@
 
          @media (max-height: 620px) {
              .flatpickr-months .flatpickr-month {
-                 height: 42px !important;
+                 height: 36px !important;
              }
 
              .flatpickr-weekdays,
@@ -1112,8 +1209,8 @@
              }
 
              .flatpickr-day {
-                 height: 30px !important;
-                 line-height: 30px !important;
+                 height: 26px !important;
+                 line-height: 26px !important;
              }
          }
 
@@ -1148,6 +1245,29 @@
              cursor: not-allowed !important;
              opacity: 0.55 !important;
          }
+
+         @media (max-width: 600px) {
+             .flatpickr-months .flatpickr-month { height: 44px !important; }
+             .flatpickr-weekdays,
+             .flatpickr-weekday { height: 28px !important; line-height: 28px !important; }
+             .flatpickr-days { padding: 3px 4px 8px !important; }
+             .flatpickr-day { height: 28px !important; line-height: 28px !important; }
+         }
+
+         @media (max-width: 767px) {
+             .ext-modal-body {
+                 overscroll-behavior: contain;
+                 -webkit-overflow-scrolling: touch;
+             }
+
+             .ext-datepicker-input-wrap input[type="text"],
+             .ext-datepicker-input-wrap input[type="date"],
+             .ext-reason-section textarea,
+             .flatpickr-calendar input,
+             .flatpickr-calendar select {
+                 font-size: 16px !important;
+             }
+         }
      </style>
  @endpush
 
@@ -1167,9 +1287,19 @@
              <h1>Daftar Peminjaman Buku</h1>
              <p>Kelola buku yang sedang Anda pinjam, pantau batas waktu pengembalian, dan perpanjang masa peminjaman dengan
                  mudah.</p>
-             <div class="loans-hero-stats">
+             <div class="loans-hero-stats loans-hero-stats-desktop">
                  <div><strong>{{ $activeCount }}</strong><span>Total Buku Dipinjam</span></div>
                  <div><strong>{{ $activeCount }}</strong><span>Jumlah Buku Aktif</span></div>
+             </div>
+             <div class="loans-hero-stats loans-hero-stats-mobile">
+                 <div class="loans-hero-stat-total">
+                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8"/></svg>
+                     <span>TOTAL DIPINJAM</span>
+                     <strong>{{ $activeCount }} Buku</strong>
+                 </div>
+                 <div class="loans-hero-stat-active">
+                     <strong>{{ $activeCount }} Buku Aktif</strong><i aria-hidden="true"></i>
+                 </div>
              </div>
          </div>
          <div class="loans-book-stack" aria-hidden="true">
@@ -1237,15 +1367,24 @@
              </div>
          </div>
 
+         <details class="loans-mobile-info">
+             <summary><span class="loans-mobile-info-icon">i</span><span>Informasi Ketentuan Peminjaman</span><svg class="loans-mobile-info-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+             <ul>
+                 <li>Maksimal peminjaman 5 buku per anggota</li>
+                 <li>Lama peminjaman 14 hari</li>
+                 <li>Dapat diperpanjang jika tidak ada antrean</li>
+             </ul>
+         </details>
+
          <div class="loans-layout">
              <main class="loans-main">
                  <div class="loans-section-heading">
+                     <div class="loans-search"><span>⌕</span><input type="search" id="loanSearch"
+                             placeholder="Cari judul buku, penulis, atau ISBN..." aria-label="Cari peminjaman"></div>
                      <div><span class="loans-section-eyebrow">AKTIVITAS TERKINI</span>
                          <h2>Buku yang Sedang Dipinjam</h2>
                          <p>Berikut adalah daftar buku yang sedang Anda pinjam saat ini.</p>
                      </div>
-                     <div class="loans-search"><span>⌕</span><input type="search" id="loanSearch"
-                             placeholder="Cari judul buku, penulis, atau ISBN..." aria-label="Cari peminjaman"></div>
                  </div>
 
                  @if ($borrowings->isEmpty())
@@ -1285,7 +1424,7 @@
                                          ? ($daysLeft == 0
                                              ? 'Hari ini!'
                                              : 'Sisa ' . $daysLeft . ' hari')
-                                         : 'Sisa ' . $daysLeft . ' hari');
+                                         : 'Sedang Dipinjam');
                              @endphp
                              @php
                                  $firstBook = $borrowing->detail?->book;
@@ -1366,7 +1505,8 @@
                                          <div class="loan-card-badges">
                                              <span class="loan-status"
                                                  style="background:{{ $statusBg }};color:{{ $statusColor }}">
-                                                 {{ $statusLabel }}
+                                                 <span class="loan-status-text-desktop">{{ $statusLabel }}</span>
+                                                 <span class="loan-status-text-mobile">{{ $isOverdue ? 'Terlambat ' . abs($daysLeft) . ' hari' : ($isNearDue ? ($daysLeft == 0 ? 'Hari ini!' : 'Sisa ' . $daysLeft . ' hari') : 'Sedang Dipinjam') }}</span>
                                              </span>
                                              <span class="loan-status loan-status-neutral">Dipinjam</span>
                                          </div>
@@ -1380,7 +1520,8 @@
                                          {{-- Area Kiri: Progress Bar --}}
                                          <div class="loan-progress-wrap">
                                              <div class="loan-progress-label">
-                                                 <span>Progress pengembalian</span>
+                                                 <span>{{ $isOverdue ? 'Batas pengembalian terlewat' : 'Progress pengembalian' }}</span>
+                                                 <strong>{{ $isOverdue ? abs($daysLeft) . ' hari' : (($daysLeft ?? 0) . ' hari tersisa') }}</strong>
                                              </div>
                                              <div class="loan-progress">
                                                  <span class="{{ $isOverdue ? 'is-danger' : ($isNearDue ? 'is-warning' : 'is-safe') }}"
@@ -1400,10 +1541,9 @@
                                                  </div>
                                              @elseif($borrowing->extension_status === 'disetujui')
                                                  <div class="loan-extension-note is-approved">
-                                                      <span class="loan-ext-icon">✓</span>
+                                                      <svg class="loan-ext-icon-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                       <div class="loan-ext-text">
-                                                          <strong>Perpanjangan disetujui</strong>
-                                                          <span>hingga {{ $borrowing->due_at?->format('d M Y') }}</span>
+                                                          <strong>Perpanjangan disetujui hingga {{ $borrowing->due_at?->format('d M Y') }}</strong>
                                                       </div>
                                                  </div>
                                              @elseif($borrowing->extension_status === 'ditolak')
@@ -1420,7 +1560,7 @@
                                          {{-- Area Kanan: Tombol Aksi --}}
                                          <div class="loan-card-actions">
                                              @if ($borrowing->extension_status !== 'menunggu')
-                                                 <button type="button" class="loans-action-btn js-extension-card-button"
+                                                 <button type="button" class="loans-action-btn js-extension-card-button {{ $daysLeft !== null && $daysLeft >= 0 && $daysLeft <= 1 ? 'is-near-due' : '' }}"
                                                      data-extension-url="{{ route('user.loans.extend', $borrowing->id) }}"
                                                      data-book-title="{{ $loanTitle }}"
                                                      data-due-date="{{ $borrowing->due_at?->format('Y-m-d') }}"
@@ -1448,7 +1588,7 @@
                                                       <line x1="12" y1="8" x2="12" y2="12"></line>
                                                       <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                                   </svg>
-                                                  <span>Buku ini sudah melewati batas pengembalian. Segera hubungi petugas perpustakaan.</span>
+                                                  <span>Segera kembalikan buku ini ke perpustakaan. Buku terlambat tidak dapat diperpanjang secara mandiri.</span>
                                               @else
                                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="loan-alert-icon" aria-hidden="true">
                                                       <circle cx="12" cy="12" r="10"></circle>
@@ -1780,11 +1920,17 @@
                          {{-- Preview Card --}}
                          <div class="ext-preview-card" id="extPreviewCard">
                              <div class="ext-preview-row">
-                                 <span class="ext-preview-key">📅 Tanggal Baru</span>
+                                 <span class="ext-preview-key">
+                                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M16 3v4M8 3v4M3.5 10h17"/></svg>
+                                     Tanggal Baru
+                                 </span>
                                  <span class="ext-preview-val" id="extPreviewDate">—</span>
                              </div>
                              <div class="ext-preview-row">
-                                 <span class="ext-preview-key">⏱ Durasi Tambahan</span>
+                                 <span class="ext-preview-key">
+                                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><path d="M12 8v5l3 2M9 2h6"/></svg>
+                                     Durasi Tambahan
+                                 </span>
                                  <span class="ext-preview-val" id="extPreviewDays">— hari</span>
                              </div>
                          </div>
@@ -1946,19 +2092,68 @@
                  updateExtensionCalendarHeader(instance);
              }
 
+             let extensionScrollLockState = null;
+
+             function lockExtensionPageScroll() {
+                 if (extensionScrollLockState === null) {
+                     const body = document.body;
+                     const scrollY = Math.max(0, window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0);
+                     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+                     extensionScrollLockState = {
+                         scrollY,
+                         overflow: body.style.overflow,
+                         position: body.style.position,
+                         top: body.style.top,
+                         left: body.style.left,
+                         right: body.style.right,
+                         width: body.style.width,
+                         paddingRight: body.style.paddingRight
+                     };
+
+                     if (scrollbarWidth > 0) {
+                         const currentPadding = parseFloat(getComputedStyle(body).paddingRight) || 0;
+                         body.style.paddingRight = `${currentPadding + scrollbarWidth}px`;
+                     }
+
+                     body.style.position = 'fixed';
+                     body.style.top = `-${scrollY}px`;
+                     body.style.left = '0';
+                     body.style.right = '0';
+                     body.style.width = '100%';
+                     body.style.overflow = 'hidden';
+                 }
+             }
+
+             function unlockExtensionPageScroll() {
+                 if (document.getElementById('extensionPickerOverlay')?.classList.contains('open') ||
+                     document.getElementById('extendModalOverlay')?.classList.contains('open')) return;
+
+                 if (extensionScrollLockState === null) return;
+
+                 const body = document.body;
+                 const state = extensionScrollLockState;
+                 body.style.position = state.position;
+                 body.style.top = state.top;
+                 body.style.left = state.left;
+                 body.style.right = state.right;
+                 body.style.width = state.width;
+                 body.style.overflow = state.overflow;
+                 body.style.paddingRight = state.paddingRight;
+                 extensionScrollLockState = null;
+                 window.scrollTo(0, state.scrollY);
+             }
+
              function openExtendPicker() {
                  const pickerOverlay = document.getElementById('extensionPickerOverlay');
                  if (pickerOverlay) {
                      pickerOverlay.classList.add('open');
-                     document.body.style.overflow = 'hidden';
+                     lockExtensionPageScroll();
                  }
              }
 
              function closeExtendPicker() {
                  document.getElementById('extensionPickerOverlay')?.classList.remove('open');
-                 if (!document.getElementById('extendModalOverlay')?.classList.contains('open')) {
-                     document.body.style.overflow = '';
-                 }
+                 unlockExtensionPageScroll();
              }
 
              function selectExtensionBookItem(element) {
@@ -1969,7 +2164,6 @@
                  element.classList.add('is-selected');
 
                  const data = element.dataset;
-                 closeExtendPicker();
                  openExtendModal(
                      data.extensionUrl,
                      data.bookTitle,
@@ -1978,11 +2172,12 @@
                      data.borrowedFormatted,
                      data.borrowedDate
                  );
+                 closeExtendPicker();
              }
 
              function backToExtendPicker() {
-                 closeExtendModal();
                  openExtendPicker();
+                 closeExtendModal();
              }
 
              function openExtendModalFromButton(button) {
@@ -2025,7 +2220,7 @@
 
                  // Buka overlay terlebih dahulu agar element memiliki layout & bounding box
                  overlay.classList.add('open');
-                 document.body.style.overflow = 'hidden';
+                 lockExtensionPageScroll();
 
                  // Init / re-init Flatpickr
                  if (EXT_PICKER) EXT_PICKER.destroy();
@@ -2070,9 +2265,7 @@
              function closeExtendModal() {
                  const overlay = document.getElementById('extendModalOverlay');
                  overlay.classList.remove('open');
-                 if (!document.getElementById('extensionPickerOverlay')?.classList.contains('open')) {
-                     document.body.style.overflow = '';
-                 }
+                 unlockExtensionPageScroll();
                  document.getElementById('extCalendarBackdrop')?.classList.remove('open');
                  if (EXT_PICKER) {
                      EXT_PICKER.close();
@@ -2170,6 +2363,10 @@
              function submitExtendForm() {
                  const form = document.getElementById('extendForm');
                  if (!form.action || document.getElementById('extBtnSubmit').disabled) return;
+                 if (EXT_PICKER) EXT_PICKER.close();
+                 document.getElementById('extCalendarBackdrop')?.classList.remove('open');
+                 document.getElementById('extendModalOverlay')?.classList.remove('open');
+                 unlockExtensionPageScroll();
                  form.submit();
              }
 

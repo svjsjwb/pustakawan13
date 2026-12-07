@@ -203,13 +203,53 @@
     {{-- Data aktivitas untuk carousel JS --}}
     <script>
         window.__SHOPEE_ACTIVITIES__ = {!! json_encode($encodedActivities) !!};
+        let shopeePopupScrollLock = null;
 
         window.openShopeeActivityPopup = function () {
             const overlay = document.getElementById('shopeeActivityPopupOverlay');
             if (!overlay) return;
+
+            if (!shopeePopupScrollLock) {
+                const html = document.documentElement;
+                const body = document.body;
+                const scrollbarWidth = window.innerWidth - html.clientWidth;
+                const currentBodyPadding = parseFloat(getComputedStyle(body).paddingRight) || 0;
+                shopeePopupScrollLock = {
+                    scrollY: window.scrollY,
+                    htmlOverflow: html.style.overflow,
+                    bodyOverflow: body.style.overflow,
+                    bodyPaddingRight: body.style.paddingRight,
+                    bodyPosition: body.style.position,
+                    bodyTop: body.style.top,
+                    bodyLeft: body.style.left,
+                    bodyRight: body.style.right,
+                    bodyWidth: body.style.width,
+                    touchMoveHandler: null,
+                    wheelHandler: null,
+                };
+
+                html.style.overflow = 'hidden';
+                body.style.overflow = 'hidden';
+                body.style.position = 'fixed';
+                body.style.top = `-${shopeePopupScrollLock.scrollY}px`;
+                body.style.left = '0';
+                body.style.right = '0';
+                body.style.width = '100%';
+                if (scrollbarWidth > 0) {
+                    body.style.paddingRight = `${currentBodyPadding + scrollbarWidth}px`;
+                }
+
+                const preventBackgroundScroll = (event) => {
+                    if (!event.target.closest?.('.shopee-popup-card')) event.preventDefault();
+                };
+                shopeePopupScrollLock.touchMoveHandler = preventBackgroundScroll;
+                shopeePopupScrollLock.wheelHandler = preventBackgroundScroll;
+                document.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
+                document.addEventListener('wheel', preventBackgroundScroll, { passive: false });
+            }
+
             overlay.classList.add('active');
             overlay.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
         };
 
         window.closeShopeeActivityPopup = function () {
@@ -250,7 +290,21 @@
 
             overlay.classList.remove('active');
             overlay.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
+            if (shopeePopupScrollLock) {
+                const lock = shopeePopupScrollLock;
+                document.removeEventListener('touchmove', lock.touchMoveHandler);
+                document.removeEventListener('wheel', lock.wheelHandler);
+                document.documentElement.style.overflow = lock.htmlOverflow;
+                document.body.style.overflow = lock.bodyOverflow;
+                document.body.style.paddingRight = lock.bodyPaddingRight;
+                document.body.style.position = lock.bodyPosition;
+                document.body.style.top = lock.bodyTop;
+                document.body.style.left = lock.bodyLeft;
+                document.body.style.right = lock.bodyRight;
+                document.body.style.width = lock.bodyWidth;
+                shopeePopupScrollLock = null;
+                window.requestAnimationFrame(() => window.scrollTo(0, lock.scrollY));
+            }
         };
 
         function initShopeePopup() {

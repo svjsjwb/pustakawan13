@@ -1,6 +1,8 @@
 @extends('layouts.user')
 @section('title', 'Detail Reservasi Buku – Perpustakaan Digital')
 @section('page-title', 'Detail Reservasi')
+@section('content_class', 'reservation-detail-content')
+@section('body_class', 'reservation-detail-page')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/premium-dropdown.css') }}">
@@ -314,6 +316,7 @@
         font-size: 20px;
     }
     .rsv-header-info { width: 100%; }
+    .rsv-cancel-dialog { width: min(400px, calc(100vw - 48px)); }
     .rsv-cancel-dialog-content { padding: 22px 18px; }
     .rsv-cancel-dialog-actions { flex-direction: column-reverse; }
     .rsv-cancel-dialog-actions button { width: 100%; }
@@ -718,6 +721,295 @@
 .rsv-btn-back-large:hover svg {
     transform: translateX(-4px);
 }
+
+.rsv-mobile-heading,
+.rsv-mobile-info-icon { display: none; }
+.rsv-step-status { display: none; }
+
+@media (max-width: 767px) {
+    .rsv-detail-container {
+        max-width: 520px;
+        padding: 2px 0 0;
+    }
+
+    .rsv-mobile-heading {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        margin: 0 2px 12px;
+        color: var(--text-muted);
+        font-size: 11px;
+    }
+
+    .rsv-mobile-page-title { flex: 0 0 auto; font-weight: 600; }
+
+    .rsv-card {
+        margin-bottom: 12px;
+        border-radius: 16px;
+    }
+
+    .rsv-book-header-card {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        padding: 17px 14px 14px;
+    }
+
+    .rsv-cover-wrap {
+        width: 72px;
+        height: 101px;
+        border-radius: 10px;
+    }
+
+    .rsv-cover-fallback { padding: 7px; }
+    .rsv-cover-fallback .letter { font-size: 30px; }
+    .rsv-cover-fallback .text { font-size: 8px; }
+
+    .rsv-header-info {
+        display: grid;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 0 6px;
+    }
+
+    .rsv-category-pill {
+        justify-self: start;
+        width: max-content;
+        grid-column: 1;
+        grid-row: 1;
+        max-width: 100%;
+        box-sizing: border-box;
+        margin: 0 0 5px;
+        padding: 4px 9px;
+        font-size: 10px;
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    .rsv-book-actions { display: contents; }
+    .rsv-btn-cancel-reservation {
+        grid-column: 2;
+        grid-row: 1;
+        width: max-content;
+        max-width: 100%;
+        justify-self: end;
+        box-sizing: border-box;
+        min-height: 32px !important;
+        gap: 3px;
+        padding: 2px 4px;
+        border-radius: 9px;
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    .rsv-btn-cancel-reservation svg { width: 12px; height: 12px; }
+
+    .rsv-book-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-width: 0;
+        margin: 4px 0 4px;
+        font-size: 15px;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .rsv-book-author {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        flex-wrap: wrap;
+        gap: 3px 5px;
+        margin: 0 0 8px;
+        font-size: 11px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .rsv-book-author strong { overflow-wrap: anywhere; }
+    .rsv-header-status-row {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .rsv-detail-container #rsvStatusBadge {
+        max-width: 100%;
+        padding: 4px 8px !important;
+        font-size: 10px !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .rsv-detail-container #rsvStatusBadge .status-badge-icon {
+        width: 18px !important;
+        height: 18px !important;
+        flex: 0 0 18px;
+    }
+
+    .rsv-header-status-row > span:last-child {
+        min-width: 0;
+        margin-left: 2px;
+        font-size: 11.5px !important;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+    .rsv-section-card { padding: 16px 14px; }
+    .rsv-section-title { gap: 7px; margin-bottom: 3px; font-size: 15px; }
+    .rsv-section-subtitle { margin-bottom: 14px; font-size: 11px; line-height: 1.4; }
+
+    .rsv-tracking-timeline,
+    .rsv-tracking-timeline.is-rejected-flow {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        margin: 0;
+    }
+
+    .rsv-tracking-bar-bg { display: none; }
+
+    .rsv-tracking-step {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: start;
+        gap: 3px 11px;
+        text-align: left;
+    }
+
+    .rsv-tracking-step:not(:last-child)::after {
+        position: absolute;
+        z-index: 0;
+        top: 32px;
+        bottom: -18px;
+        left: 15px;
+        width: 2px;
+        background: var(--border);
+        content: "";
+    }
+
+    .rsv-tracking-step.is-done:not(:last-child)::after { background: #16a34a; }
+    .rsv-tracking-step.is-active .rsv-step-node { background: #d97706; border-color: #d97706; box-shadow: 0 0 0 4px rgba(217, 119, 6, .18); }
+    .rsv-tracking-step.is-active .rsv-step-label { color: #d97706; }
+    [data-theme="dark"] .rsv-tracking-step.is-active .rsv-step-label { color: #fbbf24; }
+
+    .rsv-step-node {
+        position: relative;
+        z-index: 1;
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: 32px;
+        height: 32px;
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .rsv-step-label {
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.35;
+        text-align: left;
+    }
+
+    .rsv-step-status {
+        display: inline-flex;
+        min-height: 18px;
+        align-items: center;
+        padding: 2px 7px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--text-muted);
+        background: var(--surface);
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .rsv-step-status.is-done { border-color: rgba(22, 163, 74, .24); color: #15803d; background: rgba(22, 163, 74, .08); }
+    .rsv-step-status.is-active { border-color: rgba(217, 119, 6, .25); color: #b45309; background: rgba(217, 119, 6, .1); }
+    .rsv-step-status.is-rejected,
+    .rsv-step-status.is-cancelled { border-color: rgba(220, 38, 38, .22); color: #b91c1c; background: rgba(220, 38, 38, .08); }
+    [data-theme="dark"] .rsv-step-status.is-done { color: #86efac; background: rgba(22, 163, 74, .18); }
+    [data-theme="dark"] .rsv-step-status.is-active { color: #fbbf24; background: rgba(217, 119, 6, .18); }
+    [data-theme="dark"] .rsv-step-status.is-rejected,
+    [data-theme="dark"] .rsv-step-status.is-cancelled { color: #fca5a5; background: rgba(220, 38, 38, .18); }
+
+    .rsv-step-desc {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 10.5px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .rsv-info-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+    .rsv-info-box {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: start;
+        gap: 2px 10px;
+        padding: 11px 12px;
+        border-radius: 12px;
+    }
+
+    .rsv-info-label { display: contents; }
+    .rsv-info-label > svg { grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 16px; height: 16px; }
+    .rsv-info-label > .rsv-mobile-info-icon { display: block; }
+    .rsv-info-label > .rsv-info-label-text { grid-column: 2; grid-row: 1; }
+    .rsv-info-label > .rsv-desktop-info-mark { display: none; }
+    .rsv-info-val {
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+        font-size: 12.5px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .rsv-info-val.mono { font-size: 13px; }
+    .rsv-admin-alert { gap: 10px; margin-top: 12px; padding: 12px; border-radius: 13px; }
+    .rsv-admin-alert-desc { font-size: 11.5px; }
+    .rsv-actions-bar { margin-top: 14px; }
+    .rsv-btn-back-large { min-height: 46px; gap: 8px; padding: 12px 16px; border-radius: 13px; font-size: 13px; }
+}
+
+@media (max-width: 680px) {
+    body.user-app-body.reservation-detail-page .app > .eg-navbar {
+        position: fixed !important;
+        inset: 0 0 auto;
+        z-index: 1200 !important;
+    }
+    body.user-app-body.reservation-detail-page .app > .user-mobile-bottom-nav {
+        position: fixed !important;
+        inset: auto 0 0;
+        z-index: 1200 !important;
+    }
+    body.user-app-body .ul-content.reservation-detail-content {
+        padding-bottom: 8px !important;
+    }
+}
+
+@media (max-width: 359px) {
+    .rsv-book-header-card { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding-right: 11px; padding-left: 11px; }
+    .rsv-cover-wrap { width: 64px; height: 90px; }
+    .rsv-header-info { grid-template-columns: minmax(0, 1fr); }
+    .rsv-category-pill { grid-column: 1; grid-row: 1; }
+    .rsv-btn-cancel-reservation { grid-column: 1; grid-row: 2; justify-self: end; }
+    .rsv-book-title,
+    .rsv-book-author,
+    .rsv-header-status-row { grid-row: auto; }
+}
 </style>
 @endpush
 
@@ -763,6 +1055,10 @@
 
 <div class="rsv-detail-container">
 
+
+    <div class="rsv-mobile-heading">
+        <span class="rsv-mobile-page-title">Detail Permohonan</span>
+    </div>
 
     {{-- =========================================================================
          1. INFORMASI BUKU (Cover, Judul, Penulis, Kategori, Status)
@@ -892,28 +1188,28 @@
             {{-- Langkah 1: Pengajuan Reservasi --}}
             <div class="rsv-tracking-step is-done">
                 <div class="rsv-step-node">✓</div>
-                <div class="rsv-step-label">✓ Pengajuan Reservasi</div>
+                <div class="rsv-step-label">✓ Pengajuan Reservasi <span class="rsv-step-status is-done">Selesai</span></div>
                 <p class="rsv-step-desc">Selesai · {{ $reservation->created_at->format('d M Y') }}</p>
             </div>
 
             {{-- Langkah 2: Verifikasi Perpustakaan --}}
             <div class="rsv-tracking-step {{ $isMenunggu ? 'is-active is-warning' : (($isDitolak || $isCancelledBeforeApproval) ? 'is-cancelled' : ($doneVerifikasi ? 'is-done' : 'is-upcoming')) }}">
                 <div class="rsv-step-node">@if($isDitolak) ✕ @elseif($isCancelledBeforeApproval) ● @elseif($doneVerifikasi) ✓ @elseif($isMenunggu) ● @else ○ @endif</div>
-                <div class="rsv-step-label">@if($isDitolak) Verifikasi Perpustakaan @elseif($isCancelledBeforeApproval) ● Verifikasi Perpustakaan @elseif($doneVerifikasi) ✓ Verifikasi Perpustakaan @elseif($isMenunggu) ● Verifikasi Perpustakaan @else ○ Verifikasi Perpustakaan @endif</div>
+                <div class="rsv-step-label">@if($isDitolak) Verifikasi Perpustakaan @elseif($isCancelledBeforeApproval) ● Verifikasi Perpustakaan @elseif($doneVerifikasi) ✓ Verifikasi Perpustakaan @elseif($isMenunggu) ● Verifikasi Perpustakaan @else ○ Verifikasi Perpustakaan @endif <span class="rsv-step-status {{ $isDitolak ? 'is-rejected' : ($isCancelledBeforeApproval ? 'is-cancelled' : ($doneVerifikasi ? 'is-done' : ($isMenunggu ? 'is-active' : 'is-upcoming'))) }}">@if($isDitolak) Ditolak @elseif($isCancelledBeforeApproval) Dibatalkan @elseif($doneVerifikasi) Selesai @elseif($isMenunggu) Aktif @else Menunggu @endif</span></div>
                 <p class="rsv-step-desc">@if($isDitolak)<svg class="rsv-rejected-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6m0-6-6 6"></path></svg>Ditolak @elseif($isCancelledBeforeApproval) {{ $isAutoCancelled ? 'Dibatalkan Otomatis Sistem' : 'Dibatalkan oleh Anggota' }} @elseif($doneVerifikasi) Selesai @else Menunggu Persetujuan @endif</p>
             </div>
 
             {{-- Langkah 3: Persetujuan Reservasi --}}
             <div class="rsv-tracking-step {{ $isCancellationRejectedAtApproval ? 'is-done' : (($isDibatalkan && !$isCancelledBeforeApproval) ? 'is-cancelled' : ($cancellationRequestPending && !$isCancellationPendingAtPickup ? 'is-cancellation-pending' : ($isDisetujui ? 'is-active' : ($donePersetujuan ? 'is-done' : 'is-upcoming')))) }}">
                 <div class="rsv-step-node">@if($isCancellationRejectedAtApproval) &#10003; @elseif(($isDibatalkan && !$isCancelledBeforeApproval) || ($cancellationRequestPending && !$isCancellationPendingAtPickup)) ● @elseif($donePersetujuan) ✓ @elseif($isDisetujui) ● @else ○ @endif</div>
-                <div class="rsv-step-label">@if($isCancellationRejectedAtApproval) &#10003; Persetujuan Reservasi @elseif($cancellationRequestPending && !$isCancellationPendingAtPickup) Persetujuan Pembatalan @elseif($isDibatalkan) ○ Persetujuan Reservasi @elseif($donePersetujuan) ✓ Persetujuan Reservasi @elseif($isDisetujui) ● Persetujuan Reservasi @else ○ Persetujuan Reservasi @endif</div>
+                <div class="rsv-step-label">@if($isCancellationRejectedAtApproval) &#10003; Persetujuan Reservasi @elseif($cancellationRequestPending && !$isCancellationPendingAtPickup) Persetujuan Pembatalan @elseif($isDibatalkan) ○ Persetujuan Reservasi @elseif($donePersetujuan) ✓ Persetujuan Reservasi @elseif($isDisetujui) ● Persetujuan Reservasi @else ○ Persetujuan Reservasi @endif <span class="rsv-step-status {{ ($isCancellationRejectedAtApproval || $donePersetujuan) ? 'is-done' : ($isDibatalkan ? 'is-cancelled' : (($cancellationRequestPending && !$isCancellationPendingAtPickup) ? 'is-active' : ($isDisetujui ? 'is-active' : 'is-upcoming'))) }}">@if($isCancellationRejectedAtApproval || $donePersetujuan) Selesai @elseif($isDibatalkan) Dibatalkan @elseif($cancellationRequestPending && !$isCancellationPendingAtPickup) Menunggu @elseif($isDisetujui) Aktif @else Menunggu @endif</span></div>
                 <p class="rsv-step-desc">@if($isCancellationRejectedAtApproval) Disetujui @elseif($cancellationRequestPending && !$isCancellationPendingAtPickup) Menunggu Persetujuan Admin @elseif($isDibatalkan) {{ $isAutoCancelled ? 'Dibatalkan Otomatis Sistem' : 'Dibatalkan oleh Anggota' }} @elseif($donePersetujuan) Selesai @elseif($isDisetujui) Sedang Diproses @else Belum Selesai @endif</p>
             </div>
 
             {{-- Langkah 4: Pengambilan Buku --}}
             <div class="rsv-tracking-step {{ $isCancellationPendingAtPickup ? 'is-cancellation-pending' : ($isSelesai ? 'is-done' : (($isSiapDiambil || $isCancellationRejectedAtApproval) ? 'is-active' : 'is-upcoming')) }}">
                 <div class="rsv-step-node">@if($isCancellationPendingAtPickup) ● @elseif($donePengambilan) ✓ @elseif($isSiapDiambil || $isCancellationRejectedAtApproval) ● @else ○ @endif</div>
-                <div class="rsv-step-label">@if($donePengambilan) ✓ Pengambilan Buku @elseif($isSiapDiambil || $isCancellationRejectedAtApproval) ● Pengambilan Buku @else ○ Pengambilan Buku @endif</div>
+                <div class="rsv-step-label">@if($donePengambilan) ✓ Pengambilan Buku @elseif($isSiapDiambil || $isCancellationRejectedAtApproval) ● Pengambilan Buku @else ○ Pengambilan Buku @endif <span class="rsv-step-status {{ $donePengambilan ? 'is-done' : ($isDibatalkan ? 'is-cancelled' : (($isSiapDiambil || $isCancellationRejectedAtApproval) ? 'is-active' : 'is-upcoming')) }}">@if($donePengambilan) Selesai @elseif($isDibatalkan) Dibatalkan @elseif($isCancellationPendingAtPickup) Menunggu @elseif($isSiapDiambil || $isCancellationRejectedAtApproval) Aktif @else Menunggu @endif</span></div>
                 <p class="rsv-step-desc">@if($isCancellationPendingAtPickup) Menunggu Persetujuan Pembatalan @elseif($isDibatalkan) Dibatalkan @elseif($donePengambilan) Selesai @elseif($isSiapDiambil || $isCancellationRejectedAtApproval) Menunggu Pengambilan @else Menunggu @endif</p>
             </div>
         </div>
@@ -943,7 +1239,7 @@
                         <circle cx="8" cy="11" r="2"></circle>
                         <path d="M6 16c.5-1.3 1.2-2 2-2s1.5.7 2 2M13 10h5M13 14h5"></path>
                     </svg>
-                    ID Reservasi
+                    <span class="rsv-info-label-text">ID Reservasi</span>
                 </div>
                 <div class="rsv-info-val mono">
                     #{{ $reservationCode }}
@@ -953,7 +1249,11 @@
             {{-- Tanggal Pengajuan --}}
             <div class="rsv-info-box">
                 <div class="rsv-info-label">
-                    Tanggal Pengajuan
+                    <svg class="rsv-info-icon rsv-mobile-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                        <path d="M16 3v4M8 3v4M3 10h18"></path>
+                    </svg>
+                    <span class="rsv-info-label-text">Tanggal Pengajuan</span>
                 </div>
                 <div class="rsv-info-val">
                     {{ $tanggalPengajuan }}
@@ -963,7 +1263,12 @@
             {{-- Tanggal Persetujuan (jika ada) --}}
             <div class="rsv-info-box">
                 <div class="rsv-info-label">
-                    <span>✓</span> Tanggal Persetujuan
+                    <span class="rsv-desktop-info-mark">✓</span>
+                    <svg class="rsv-info-icon rsv-mobile-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                        <path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"></path>
+                    </svg>
+                    <span class="rsv-info-label-text">Tanggal Persetujuan</span>
                 </div>
                 <div class="rsv-info-val">
                     {{ $cancellationRequestPending ? 'Menunggu Persetujuan Admin' : ($status === 'dibatalkan' ? ($isAutoCancelled ? 'Dibatalkan Otomatis Sistem' : ($reservation->rejection_reason ?: 'Dibatalkan')) : ($tanggalPersetujuan ?? 'Belum disetujui')) }}
@@ -977,7 +1282,7 @@
                         <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
                         <circle cx="12" cy="10" r="2.5"></circle>
                     </svg>
-                    Lokasi Pengambilan
+                    <span class="rsv-info-label-text">Lokasi Pengambilan</span>
                 </div>
                 <div class="rsv-info-val">
                     Meja Layanan Sirkulasi, Lantai 1
@@ -1028,7 +1333,6 @@
             <span>Kembali ke Reservasi</span>
         </a>
     </div>
-
 </div>
 
 
@@ -1038,10 +1342,67 @@
         const cancelReservationDialog = document.getElementById('rsvCancelDialog');
         const cancelReservationTrigger = document.getElementById('rsvCancelTrigger');
         const cancelReservationBack = document.getElementById('rsvCancelBack');
+        let cancelReservationScrollState = null;
+
+        const lockCancelReservationPageScroll = function() {
+            if (!window.matchMedia('(max-width: 680px)').matches || cancelReservationScrollState) return;
+
+            const body = document.body;
+            const root = document.documentElement;
+            cancelReservationScrollState = {
+                x: window.scrollX,
+                y: window.scrollY,
+                bodyPosition: body.style.position,
+                bodyTop: body.style.top,
+                bodyLeft: body.style.left,
+                bodyRight: body.style.right,
+                bodyWidth: body.style.width,
+                bodyOverflow: body.style.overflow,
+                bodyOverscrollBehavior: body.style.overscrollBehavior,
+                rootOverflow: root.style.overflow,
+                rootOverscrollBehavior: root.style.overscrollBehavior,
+                rootScrollBehavior: root.style.scrollBehavior
+            };
+
+            root.style.overflow = 'hidden';
+            root.style.overscrollBehavior = 'none';
+            root.style.scrollBehavior = 'auto';
+            body.style.position = 'fixed';
+            body.style.top = `-${cancelReservationScrollState.y}px`;
+            body.style.left = '0';
+            body.style.right = '0';
+            body.style.width = '100%';
+            body.style.overflow = 'hidden';
+            body.style.overscrollBehavior = 'none';
+        };
+
+        const unlockCancelReservationPageScroll = function() {
+            if (!cancelReservationScrollState) return;
+
+            const state = cancelReservationScrollState;
+            const body = document.body;
+            const root = document.documentElement;
+            body.style.position = state.bodyPosition;
+            body.style.top = state.bodyTop;
+            body.style.left = state.bodyLeft;
+            body.style.right = state.bodyRight;
+            body.style.width = state.bodyWidth;
+            body.style.overflow = state.bodyOverflow;
+            body.style.overscrollBehavior = state.bodyOverscrollBehavior;
+            root.style.overflow = state.rootOverflow;
+            root.style.overscrollBehavior = state.rootOverscrollBehavior;
+            root.style.scrollBehavior = 'auto';
+            cancelReservationScrollState = null;
+            window.scrollTo(state.x, state.y);
+            root.style.scrollBehavior = state.rootScrollBehavior;
+        };
 
         cancelReservationTrigger?.addEventListener('click', function() {
             cancelReservationDialog?.showModal();
+            if (cancelReservationDialog?.open) lockCancelReservationPageScroll();
         });
+        cancelReservationDialog?.addEventListener('close', unlockCancelReservationPageScroll);
+        window.addEventListener('pagehide', unlockCancelReservationPageScroll);
         cancelReservationBack?.addEventListener('click', function() {
             cancelReservationDialog?.close();
             cancelReservationTrigger?.focus();

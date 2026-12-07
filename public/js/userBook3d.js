@@ -20,6 +20,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const stage =
         document.getElementById('book3dStage');
 
+    const rotateHintIcon = modal.querySelector('.user-book-3d-hint-icon');
+    if (rotateHintIcon) {
+        rotateHintIcon.innerHTML = '<svg class="user-book-rotate-hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L3 11"/><path d="M3 4v7h7"/><path d="M4 13a8 8 0 0 0 14.9 3L21 13"/><path d="M21 20v-7h-7"/></svg>';
+    }
+    const rotateHintText = modal.querySelector('.user-book-3d-hint-text');
+    if (rotateHintText) rotateHintText.textContent = 'Drag / Sentuh untuk memutar 360°';
+
     const cover =
         document.getElementById('book3dCover');
 
@@ -67,8 +74,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let rotateX = -8;
     let rotateY = -25;
 
-    let scale = 1;
-
     let dragging = false;
 
     let startX = 0;
@@ -81,8 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateBookTransform() {
 
         book.style.transform =
-            `scale(${scale})
-             rotateX(${rotateX}deg)
+            `rotateX(${rotateX}deg)
              rotateY(${rotateY}deg)`;
     }
 
@@ -95,8 +99,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         rotateX = -8;
         rotateY = -25;
-        scale = 1;
-
         updateBookTransform();
     }
 
@@ -260,43 +262,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     /* =====================================================
-       ZOOM
-    ====================================================== */
-
-    stage.addEventListener(
-        'wheel',
-        function (event) {
-
-            event.preventDefault();
-
-            if (event.deltaY < 0) {
-
-                scale += 0.08;
-
-            } else {
-
-                scale -= 0.08;
-
-            }
-
-
-            scale =
-                Math.max(
-                    0.65,
-                    Math.min(1.6, scale)
-                );
-
-
-            updateBookTransform();
-
-        },
-        {
-            passive: false
-        }
-    );
-
-
-    /* =====================================================
        OPEN MODAL
        
        BOOK CARD HARUS MEMILIKI:
@@ -439,6 +404,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     modal.classList.add(
                         'open'
                     );
+                    document.body.classList.toggle('user-home-book-detail-page', window.matchMedia('(max-width: 680px)').matches);
+                    modal.querySelector('.user-book-modal-content')?.scrollTo(0, 0);
 
                     modal.setAttribute(
                         'aria-hidden',
@@ -463,6 +430,7 @@ document.addEventListener('DOMContentLoaded', function () {
         modal.classList.remove(
             'open'
         );
+        document.body.classList.remove('user-home-book-detail-page');
 
         modal.setAttribute(
             'aria-hidden',

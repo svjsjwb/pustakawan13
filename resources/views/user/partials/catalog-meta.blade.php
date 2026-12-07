@@ -2,7 +2,8 @@
     @if(!empty($search))
         <span>Hasil untuk pencarian "<strong>{{ $search }}</strong>" — </span>
     @endif
-    <span>Menampilkan <strong id="catalogTotalCountText">{{ $books->total() }}</strong> koleksi buku</span>
+    <span class="desktop-catalog-copy">Menampilkan <strong id="catalogTotalCountText">{{ $books->total() }}</strong> koleksi buku</span>
+    <span class="mobile-catalog-copy">Menampilkan <strong>{{ $books->total() }}</strong> buku</span>
 
     @php
         $activeCatName = $selectedCategory?->name ?? $mainCategory ?? '';
@@ -33,7 +34,28 @@
 
 @php
     $hasAnyFilter = !empty($search) || !empty($activeCatName) || !empty($activeSubName) || !empty($status) || (!empty($activeSort) && $activeSort !== 'terbaru');
+    $mobileActiveFilterCount = (int) (!empty($search)) + (int) (!empty($activeCatName)) + (int) (!empty($status)) + (int) (!empty($activeSort) && $activeSort !== 'terbaru');
+    $mobileSortLabel = ['terbaru' => 'Terbaru', 'terlama' => 'Terlama', 'az' => 'Judul A-Z', 'za' => 'Judul Z-A'][$activeSort ?? 'terbaru'] ?? 'Terbaru';
 @endphp
+
+@if($hasAnyFilter)
+    <div class="mobile-active-filter-summary">
+        <div class="mobile-active-filter-heading">
+            <span><strong>Filter aktif</strong><span class="mobile-active-filter-sort"> · Urut : {{ $mobileSortLabel }}</span></span>
+            <button type="button" onclick="resetAllCatalogFilters()">Reset ( {{ $mobileActiveFilterCount }} )</button>
+        </div>
+        <div class="mobile-active-filter-chips">
+            @if(!empty($activeSubName))
+                <span class="mobile-active-filter-chip"><span class="mobile-active-filter-chip-label">{{ $activeSubName }}</span><button type="button" onclick="clearCategoryFilter()" aria-label="Hapus filter kategori">×</button></span>
+            @elseif(!empty($activeCatName))
+                <span class="mobile-active-filter-chip"><span class="mobile-active-filter-chip-label">{{ $activeCatName }}</span><button type="button" onclick="clearCategoryFilter()" aria-label="Hapus filter kategori">×</button></span>
+            @endif
+            @if(!empty($status))
+                <span class="mobile-active-filter-chip"><span class="mobile-active-filter-chip-label">{{ ucfirst($status) }}</span><button type="button" onclick="clearStatusFilter()" aria-label="Hapus filter status">×</button></span>
+            @endif
+        </div>
+    </div>
+@endif
 
 @if($hasAnyFilter)
     <button type="button" class="saas-reset-filter" onclick="resetAllCatalogFilters()" id="btnResetFilters">

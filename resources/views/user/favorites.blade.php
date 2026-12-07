@@ -1,6 +1,7 @@
 @extends('layouts.user')
 @section('title', 'Favorit – Perpustakaan Tiga Serangkai')
 @section('page-title', 'Favorit')
+@section('content_class', $books->isEmpty() ? 'favorites-empty-state' : '')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/user-catalog.css') }}?v={{ file_exists(public_path('css/user-catalog.css')) ? filemtime(public_path('css/user-catalog.css')) : time() }}">
@@ -207,6 +208,10 @@
 .ufav-author { margin:0; color:#667781; font-size:13px; line-height:1.45; }
 .ufav-stock { margin-top:13px; color:#176b66; font-size:12px; font-weight:700; }
 .ufav-stock.is-empty { color:#b45345; }
+.ufav-meta-badges { display:contents; }
+.ufav-mobile-status,.ufav-detail-btn { display:none; }
+.ufav-mobile-toolbar { display:none; }
+.ufav-mobile-add-row { display:none; }
 .ufav-actions { padding:0 17px 16px; }
 .ufav-remove-btn { padding:9px; border:1px solid #eadad6; border-radius:9px; color:#a84b3f; font-weight:650; }
 .ufav-remove-btn:hover { background:#fff7f5; border-color:#d6a49d; }
@@ -217,22 +222,76 @@
 .ufav-remove-btn.is-loading span { color:#8e4037; }
 @keyframes ufavTrashWiggle { from { transform:rotate(-9deg) scale(.94); } to { transform:rotate(9deg) scale(1.04); } }
 @media (max-width:620px) {
-    .ufav-page-shell { width:min(100% - 28px,520px); padding:24px 0 44px; }
+    .ufav-mobile-toolbar {
+        position:relative; display:flex; min-height:64px; align-items:center; justify-content:space-between; gap:8px;
+        margin:0 -12px 12px; padding:8px 12px; border-bottom:1px solid #e5ebef; background:#fff; box-sizing:border-box;
+    }
+    .ufav-mobile-toolbar-back,.ufav-mobile-toolbar-add {
+        display:inline-flex; min-height:34px; flex:0 0 auto; align-items:center; justify-content:center; gap:5px;
+        padding:0 9px; border:1px solid #dce8e6; border-radius:999px; background:#f7fafb; color:#176b66;
+        font-size:11px; font-weight:700; line-height:1; text-decoration:none; white-space:nowrap;
+    }
+    .ufav-mobile-toolbar-back { width:40px; height:40px; min-height:40px; margin-left:-5px; padding:0; border-radius:50%; }
+    .ufav-mobile-toolbar-back svg { width:20px; height:20px; flex:0 0 20px; transform:translateX(-3px); }
+    .ufav-mobile-add-row { display:flex; height:46px; align-items:center; justify-content:flex-end; margin:0; padding:0; }
+    .ufav-mobile-toolbar-add { position:relative; top:-5px; min-height:30px; padding:0 10px; border-color:#bfe3dc; background:#effbf8; font-size:10px; }
+    .ufav-mobile-toolbar-add .ufav-add-plus { display:inline-flex; height:10px; align-items:center; justify-content:center; font-size:14px; line-height:10px; transform:translateY(-1px); }
+    .ufav-mobile-toolbar-title { position:absolute; left:50%; width:max-content; max-width:calc(100% - 150px); transform:translateX(-50%); text-align:center; }
+    .ufav-mobile-toolbar-title strong { display:block; color:#173c3b; font-size:16px; line-height:1.2; }
+    .ufav-mobile-toolbar-title span { display:block; margin-top:2px; color:#287b78; font-size:12px; line-height:1.2; white-space:nowrap; }
+    .ufav-page-shell { width:min(100% - 36px,500px); padding:16px 0 44px; }
+    .ufav-page-shell.favorites-empty-state { display:flex; flex:1; flex-direction:column; width:min(100% - 28px,520px); min-height:0; margin:0 auto; padding-bottom:12px; box-sizing:border-box; }
+    .ufav-page-shell:has(.ufav-grid) { padding-top:0; }
+    .ufav-empty-card { margin-top:0; }
+    #favEmptyStateContainer.favorites-empty-state { display:flex; flex:1; align-items:center; justify-content:center; transform:translateY(-17px); }
+    #favEmptyStateContainer.favorites-empty-state-after-delete { transform:translateY(-37px); }
+    #favEmptyStateContainer.ufav-fade-in { animation:ufavEmptyFadeInMobile .42s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes ufavEmptyFadeInMobile { from { opacity:0; } to { opacity:1; } }
+    .ufav-page-header { display:none; }
     .ufav-page-header { align-items:flex-start; flex-direction:column; gap:16px; margin-bottom:22px; }
+    .ufav-kicker { margin-bottom:5px; font-size:10px; }
+    .ufav-heading h1 { font-size:18px; line-height:1.2; }
+    .ufav-summary { margin-top:7px; font-size:12px; }
+    .ufav-empty-kicker { margin-bottom:6px; font-size:10px; letter-spacing:1px; }
+    .ufav-empty-title { margin-bottom:8px; font-size:20px; line-height:1.2; }
+    .ufav-empty-desc { margin-bottom:20px; font-size:13px; line-height:1.45; }
+    .ufav-empty-btn { font-size:13px; }
+    .ufav-empty-btn svg { width:20px; height:20px; }
+    .ufav-empty-arrow { font-size:16px; }
     .ufav-add-link { width:100%; }
-    .ufav-grid { grid-template-columns:minmax(0,320px); justify-content:center; gap:14px; }
-    .ufav-cover { height:280px; }
+    .ufav-grid { grid-template-columns:minmax(0,1fr); justify-content:stretch; gap:14px; }
+    .ufav-card { display:grid; grid-template-columns:clamp(72px,24vw,96px) minmax(0,1fr); align-items:center; column-gap:9px; padding:10px; box-sizing:border-box; }
+    .ufav-card-open { display:contents; cursor:default; }
+    .ufav-cover { grid-column:1; grid-row:1 / 3; width:100%; height:auto; aspect-ratio:2/3; min-height:0; padding:4px; border:1px solid #d1ddda; border-radius:10px; background:#e9efed; box-sizing:border-box; }
+    .ufav-cover img { width:100%; height:100%; border:1px solid #b9cac6; border-radius:6px; background:#fff; box-shadow:0 2px 6px rgba(23,60,59,.12); box-sizing:border-box; object-fit:contain; }
+    .ufav-cover::after { display:none; }
+    .ufav-badge { top:8px; left:8px; padding:5px 10px; }
+    .ufav-info { grid-column:2; grid-row:1; min-width:0; padding:0; }
+    .ufav-meta-badges { position:relative; top:0; display:flex; order:0; align-items:center; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+    .ufav-mobile-status { display:inline-flex; align-items:center; min-height:18px; padding:2px 7px; border-radius:999px; color:#fff; font-size:9px; font-weight:700; line-height:1; }
+    .ufav-cover .ufav-badge { display:none; }
+    .ufav-title { order:1; margin:0 0 5px; font-size:15px; line-height:1.3; }
+    .ufav-author { order:2; font-size:12px; line-height:1.4; }
+    .ufav-cat { margin:0; padding:3px 7px; font-size:9px; }
+    .ufav-stock { display:none; }
+    .ufav-actions { grid-column:2; grid-row:2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:6px; min-width:0; margin:7px 0 0; padding:0; border:0; }
+    #favGrid .ufav-detail-btn,#favGrid .ufav-remove-btn { display:inline-flex; width:100%; height:28px; min-height:28px; align-items:center; justify-content:center; gap:4px; margin:0; padding:3px; border:1px solid #cbdedb; border-radius:8px; background:#effbf8; color:#176b66; font-size:10px; font-weight:700; line-height:1.15; box-sizing:border-box; }
+    #favGrid .ufav-detail-btn svg,#favGrid .ufav-remove-btn svg { display:block; width:14px; height:14px; flex:0 0 14px; align-self:center; transform:translateY(-1px); }
+    #favGrid .ufav-detail-btn span,#favGrid .ufav-remove-btn span { display:block; line-height:1; }
+    #favGrid .ufav-remove-btn { border-color:#f0d4cf; background:#fff5f3; color:#b42318; }
+    #favGrid .ufav-remove-btn:hover { background:#fff7f5; border-color:#d6a49d; }
 }
 [data-theme="dark"] .ufav-heading h1 { color:#e7efef; }
 [data-theme="dark"] .ufav-summary,[data-theme="dark"] .ufav-author { color:#a3b4b8; }
-[data-theme="dark"] .ufav-card,[data-theme="dark"] .ufav-add-link,[data-theme="dark"] .ufav-remove-btn { background:#162625; border-color:#2b4442; }
+[data-theme="dark"] .ufav-card,[data-theme="dark"] .ufav-add-link,[data-theme="dark"] .ufav-detail-btn,[data-theme="dark"] .ufav-remove-btn { background:#162625; border-color:#2b4442; }
 [data-theme="dark"] .ufav-card:hover { border-color:#47736e; }
 [data-theme="dark"] .ufav-cover { background:#1d302f; }
 [data-theme="dark"] .ufav-title { color:#e7efef; }
 [data-theme="dark"] .ufav-cat { background:#1d3633; border-color:#365650; color:#9ed8cd; }
 [data-theme="dark"] .ufav-stock { color:#75d2b6; }
 [data-theme="dark"] .ufav-stock.is-empty { color:#f2a49a; }
-[data-theme="dark"] .ufav-remove-btn { color:#f0a49a; }
+[data-theme="dark"] .ufav-remove-btn { border-color:#70413b; background:#2b2423; color:#f0a49a; }
+[data-theme="dark"] .ufav-detail-btn { color:#9ed8cd; }
 [data-theme="dark"] .ufav-remove-btn:hover { background:#2b2423; border-color:#84564f; }
 [data-theme="dark"] .ufav-cover::after { background:rgba(22,38,37,.96); border-color:#365650; color:#9ed8cd; }
 @media (prefers-reduced-motion:reduce) { .ufav-card,.ufav-cover img,.ufav-cover::after,.ufav-remove-btn,.ufav-remove-btn svg { transition:none; animation:none !important; } }
@@ -241,18 +300,35 @@
 
 @section('content')
 
-<div class="ufav-page-shell">
+<header class="ufav-mobile-toolbar" aria-label="Header Favorit">
+    <a class="ufav-mobile-toolbar-back" href="{{ route('user.catalog') }}" aria-label="Kembali ke katalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>
+    </a>
+    <div class="ufav-mobile-toolbar-title">
+        <strong>Buku Favorit</strong>
+        <span>Perpustakaan Tiga Serangkai</span>
+    </div>
+</header>
+
+<div class="ufav-page-shell {{ $books->isEmpty() ? 'favorites-empty-state' : '' }}">
+    @if($books->isNotEmpty())
+        <div class="ufav-mobile-add-row">
+            <a class="ufav-mobile-toolbar-add" id="favMobileAddBtn" href="{{ route('user.catalog') }}"><span class="ufav-add-plus" aria-hidden="true">+</span> Tambah dari Katalog</a>
+        </div>
+    @endif
 <header class="ufav-page-header">
     <div class="ufav-heading">
         <p class="ufav-kicker">KOLEKSI SAYA</p>
         <h1>Favorit Saya</h1>
         <p class="ufav-summary"><span id="favCountNum">{{ $books->count() }}</span> buku tersimpan</p>
     </div>
-    <a href="{{ route('user.catalog') }}" class="ufav-add-link" id="favHeaderAddBtn">+ Tambah dari Katalog</a>
+    @if($books->isNotEmpty())
+        <a href="{{ route('user.catalog') }}" class="ufav-add-link" id="favHeaderAddBtn">+ Tambah dari Katalog</a>
+    @endif
 </header>
 
 {{-- Container Empty State (Tampil jika kosong, atau muncul dengan animasi saat buku terakhir dihapus) --}}
-<div id="favEmptyStateContainer" class="{{ $books->isEmpty() ? '' : 'ufav-hidden' }}">
+<div id="favEmptyStateContainer" class="{{ $books->isEmpty() ? 'favorites-empty-state' : 'ufav-hidden' }}">
     <div class="ufav-empty-card">
         <div class="ufav-illustration-wrap">
             <svg class="ufav-illustration-svg" width="220" height="190" viewBox="0 0 220 190" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -374,8 +450,8 @@
                  data-fav="1"
                  data-borrowed="0"
                  data-reserved="0"
-                 onclick="openFavoriteBook(this)"
-                 onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openFavoriteBook(this); }">
+                 onclick="if (window.matchMedia('(min-width: 621px)').matches) openFavoriteBook(this)"
+                 onkeydown="if (window.matchMedia('(min-width: 621px)').matches && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openFavoriteBook(this); }">
                 <div class="ufav-cover">
                     @if($book->cover)
                         <img src="{{ asset('storage/'.$book->cover) }}" alt="Sampul {{ $book->title }}" loading="lazy" decoding="async" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
@@ -390,7 +466,14 @@
                     @endif
                 </div>
                 <div class="ufav-info">
-                    <span class="ufav-cat">{{ $book->category?->name ?? 'Buku Umum' }}</span>
+                    <div class="ufav-meta-badges">
+                        @if(($book->available_stock ?? 0) > 0)
+                            <span class="ufav-mobile-status" style="background:#167461">Tersedia</span>
+                        @else
+                            <span class="ufav-mobile-status" style="background:#b45345">Habis</span>
+                        @endif
+                        <span class="ufav-cat">{{ $book->category?->name ?? 'Buku Umum' }}</span>
+                    </div>
                     <h2 class="ufav-title">{{ $book->title }}</h2>
                     <p class="ufav-author">{{ $book->author ?? 'Penulis tidak diketahui' }}</p>
                     <span class="ufav-stock {{ ($book->available_stock ?? 0) > 0 ? '' : 'is-empty' }}">
@@ -399,6 +482,10 @@
                 </div>
             </div>
             <div class="ufav-actions">
+                <button type="button" class="ufav-detail-btn" onclick="event.stopPropagation(); openFavoriteBook(this.closest('.ufav-card').querySelector('.ufav-card-open'))">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Lihat Detail</span>
+                </button>
                 <button type="button" class="ufav-remove-btn" onclick="event.stopPropagation(); removeFav(this, {{ $book->id }})" onkeydown="event.stopPropagation()" aria-label="Hapus {{ $book->title }} dari favorit">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
@@ -420,6 +507,57 @@
 @push('scripts')
 <script>
 const CSRF = document.querySelector('meta[name="csrf-token"]')?.content;
+
+const favoriteCardDesktopActivation = window.matchMedia('(min-width: 621px)');
+function syncFavoriteCardActivation() {
+    document.querySelectorAll('.ufav-card-open').forEach((card) => {
+        if (favoriteCardDesktopActivation.matches) {
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-haspopup', 'dialog');
+            card.setAttribute('aria-controls', 'saasBookModalDialog');
+            card.setAttribute('aria-label', `Lihat detail ${card.dataset.title || 'buku'}`);
+        } else {
+            card.removeAttribute('role');
+            card.removeAttribute('tabindex');
+            card.removeAttribute('aria-haspopup');
+            card.removeAttribute('aria-controls');
+            card.removeAttribute('aria-label');
+        }
+    });
+}
+syncFavoriteCardActivation();
+favoriteCardDesktopActivation.addEventListener('change', syncFavoriteCardActivation);
+
+function revealFavoriteEmptyState(emptyContainer) {
+    if (!emptyContainer) return;
+    document.querySelector('.ul-content')?.classList.add('favorites-empty-state');
+    document.querySelector('.ufav-page-shell')?.classList.add('favorites-empty-state');
+    emptyContainer.classList.add('favorites-empty-state');
+    emptyContainer.classList.add('favorites-empty-state-after-delete');
+    emptyContainer.classList.remove('ufav-hidden');
+    emptyContainer.style.removeProperty('transform');
+
+    if (window.matchMedia('(max-width: 620px)').matches) {
+        emptyContainer.classList.remove('ufav-fade-in');
+        emptyContainer.style.animation = 'none';
+        emptyContainer.style.opacity = '1';
+        const resetEmptyFavoritesScroll = () => {
+            const scrollingElement = document.scrollingElement;
+            if (scrollingElement) scrollingElement.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+        };
+        requestAnimationFrame(() => {
+            emptyContainer.style.removeProperty('animation');
+            resetEmptyFavoritesScroll();
+            requestAnimationFrame(resetEmptyFavoritesScroll);
+        });
+        window.setTimeout(resetEmptyFavoritesScroll, 80);
+    } else {
+        emptyContainer.classList.add('ufav-fade-in');
+    }
+}
 
 function removeFav(btn, bookId) {
     if (btn) {
@@ -456,6 +594,8 @@ function removeFav(btn, bookId) {
 
             // 2. Jika seluruh buku favorit telah dihapus, transisi halus ke empty state (tanpa reload layar)
             if (remainingCards.length === 0) {
+                document.getElementById('favHeaderAddBtn')?.remove();
+                document.getElementById('favMobileAddBtn')?.remove();
                 const listContainer = document.getElementById('favListContainer');
                 const emptyContainer = document.getElementById('favEmptyStateContainer');
                 if (listContainer) {
@@ -464,16 +604,19 @@ function removeFav(btn, bookId) {
                     listContainer.style.transform = 'translateY(-10px)';
                     setTimeout(() => {
                         listContainer.remove();
-                        if (emptyContainer) {
-                            emptyContainer.classList.remove('ufav-hidden');
-                            emptyContainer.classList.add('ufav-fade-in');
-                        }
+                        revealFavoriteEmptyState(emptyContainer);
                     }, 220);
                 }
             }
         }, 340);
 
-        showToast('Buku dihapus dari favorit', 'info');
+        showToast('Buku dihapus dari favorit', 'success');
+        const removedToast = [...document.querySelectorAll('#ulToastContainer .ul-toast')]
+            .find((toast) => toast.textContent.trim() === 'Buku dihapus dari favorit');
+        const removedToastIcon = removedToast?.querySelector('svg');
+        if (removedToastIcon) {
+            removedToastIcon.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>';
+        }
     })
     .catch(() => {
         if (card) card.classList.remove('ufav-card-exit');
@@ -499,6 +642,8 @@ function removeFavoriteCardFromList(card) {
         if (countNum) countNum.textContent = remainingCards.length;
 
         if (remainingCards.length === 0) {
+            document.getElementById('favHeaderAddBtn')?.remove();
+            document.getElementById('favMobileAddBtn')?.remove();
             const listContainer = document.getElementById('favListContainer');
             const emptyContainer = document.getElementById('favEmptyStateContainer');
             if (listContainer) {
@@ -507,10 +652,7 @@ function removeFavoriteCardFromList(card) {
                 listContainer.style.transform = 'translateY(-10px)';
                 setTimeout(() => {
                     listContainer.remove();
-                    if (emptyContainer) {
-                        emptyContainer.classList.remove('ufav-hidden');
-                        emptyContainer.classList.add('ufav-fade-in');
-                    }
+                    revealFavoriteEmptyState(emptyContainer);
                 }, 220);
             }
         }

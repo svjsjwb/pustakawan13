@@ -1,0 +1,301 @@
+/* Shared user-only mobile shell. Loaded by layouts.user; admin layouts are untouched. */
+.user-mobile-copyright { display: none; }
+
+@media (max-width: 680px) {
+    html { width: 100%; min-width: 320px; overflow-x: clip; }
+
+    body.user-app-body {
+        --user-mobile-header-height: 58px;
+        width: 100%;
+        min-width: 320px;
+        min-height: 100vh;
+        min-height: 100svh;
+        background: #f5f8fa;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body.user-app-body .app {
+        min-height: 100vh;
+        min-height: 100svh;
+        width: 100%;
+        overflow: visible;
+        padding-top: calc(var(--user-mobile-header-height) + env(safe-area-inset-top, 0px));
+    }
+
+    body.user-app-body .app > .eg-navbar {
+        position: fixed !important;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 1200;
+        width: 100%;
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+    body.user-app-body.catalog-book-detail-open .eg-navbar { position: fixed; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 1200; }
+    .eg-navbar-inner { height: 58px !important; min-height: 58px; padding: 0 13px; gap: 7px; }
+    .eg-brand { min-width: 0; gap: 9px; }
+    .eg-brand-badge { width: 40px; height: 40px; padding: 2px; border-radius: 11px; }
+    .eg-brand-text .title { font-size: 0; letter-spacing: 0; }
+    .eg-brand-text .title::before { content: 'PERPUSTAKAAN'; font-size: 11px; letter-spacing: .02em; }
+    .eg-brand-text .title::after { content: 'Tiga Serangkai'; display: block; margin-top: 1px; color: #287b78; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .eg-nav-menu, #egMobileNavBtn { display: none !important; }
+    .eg-user-area { margin-left: auto; gap: 7px; }
+    .eg-notif-btn { width: 32px; height: 32px; border-radius: 50%; }
+    .eg-notif-btn svg { width: 14px; height: 14px; }
+    .eg-profile-btn { width: 36px; height: 36px; padding: 0; justify-content: center; border: 0; background: transparent; }
+    .eg-avatar { width: 32px; height: 32px; }
+    .eg-user-meta, .eg-chevron { display: none !important; }
+    #egMobileDrawer { display: none !important; }
+
+    .ul-content:not(.user-home-content) {
+        flex: 1 0 auto;
+        width: 100%; max-width: none; min-width: 0;
+        min-height: 0;
+        padding: 13px 12px 8px;
+        overflow-x: clip;
+    }
+    .ul-content:has(.loans-hero) {
+        flex: 0 0 auto;
+        min-height: 0;
+        padding-bottom: 8px !important;
+    }
+    .ul-content.favorites-empty-state {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding-bottom: 8px !important;
+    }
+    .ul-content.catalog-content-override {
+        flex: 0 0 auto;
+        min-height: 0;
+        padding-bottom: 8px !important;
+    }
+    .ul-content.user-home-content { flex: 1 0 auto; padding-bottom: 8px !important; }
+    .user-home { padding-bottom: 8px !important; }
+    .user-home .user-popular-section { margin-bottom: 0 !important; }
+    .ul-content :where(img, video, canvas, iframe) { max-width: 100%; }
+    .ul-content :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+        max-width: 100%; min-height: 44px; font-size: 16px;
+    }
+    .ul-content:not(.user-home-content) :where(button, .ul-btn, [role="button"]) { min-height: 40px; touch-action: manipulation; }
+    .ul-content :where(h1, h2, h3) { overflow-wrap: anywhere; }
+    .ul-content :where(.table-responsive, .table-container, .table-wrap, .table-scroll, .overflow-x-auto) {
+        max-width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch;
+    }
+
+    .saas-hero { min-height: 0 !important; margin: 0 0 13px !important; padding: 17px 15px !important; border-radius: 18px !important; }
+    .saas-hero-content { gap: 11px; }
+    .saas-hero-title { font-size: clamp(21px, 6vw, 27px) !important; line-height: 1.12 !important; }
+    .saas-hero-desc { font-size: 12px !important; line-height: 1.5; }
+    .saas-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+    .saas-search-container { width: 100%; max-width: none; margin: 12px 0 18px; }
+    .saas-search-form { min-height: 44px; }
+
+    .user-mobile-bottom-nav {
+        position: fixed !important; z-index: 1200; right: 0; bottom: 0; left: 0;
+        display: grid; width: 100%; box-sizing: border-box; grid-template-columns: repeat(5, minmax(0, 1fr));
+        padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+        border-top: 1px solid #e5ebef; background: rgba(255,255,255,.98);
+        box-shadow: 0 -5px 20px rgba(27,55,69,.06); transition: transform .18s ease;
+    }
+    .user-mobile-bottom-nav a {
+        position: relative; display: flex; min-width: 0; min-height: 44px;
+        flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        color: #7c8ca0; text-decoration: none; font-size: 9px; line-height: 1;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .user-mobile-bottom-nav svg { width: 18px; height: 18px; }
+    .user-mobile-bottom-nav a.is-active { color: #07564e; font-weight: 700; }
+    .user-mobile-bottom-nav i { position: absolute; bottom: 0; width: 18px; height: 3px; border-radius: 9px; background: transparent; }
+    .user-mobile-bottom-nav a.is-active i { background: #07564e; }
+
+    .user-mobile-copyright {
+        display: block;
+        flex: 0 0 auto;
+        margin-top: auto;
+        padding: 8px 12px calc(70px + env(safe-area-inset-bottom));
+        color: var(--text-muted);
+        font-size: 9px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    body.user-app-body .ul-content.catalog-content-override {
+        padding-bottom: 8px !important;
+    }
+    .ul-content.catalog-content-override .ucat-pagination-wrapper {
+        margin-bottom: 4px;
+    }
+    .ul-content.catalog-content-override + .user-mobile-copyright {
+        margin-top: 0;
+    }
+    .ul-content:has(.loans-hero) + .user-mobile-copyright {
+        margin-top: 20px;
+    }
+
+    .site-footer { display: none !important; }
+    .eg-notif-card { position: fixed !important; top: 70px !important; right: 10px !important; left: 10px !important; width: auto !important; max-width: none !important; max-height: calc(100dvh - 82px - env(safe-area-inset-bottom)) !important; border-radius: 18px !important; overflow: hidden !important; }
+    .eg-notif-header { padding: 9px 12px !important; }
+    .eg-notif-header-title { font-size: 13px !important; }
+    .eg-notif-read-all { gap: 2px !important; padding: 2px 4px !important; font-size: 10px !important; }
+    .eg-notif-list { max-height: min(38dvh, 270px) !important; padding: 1px 0 !important; overflow-y: auto !important; }
+    .eg-notif-item { gap: 8px !important; padding: 7px 10px !important; border-left-width: 3px !important; }
+    .eg-notif-item-icon { width: 26px !important; height: 26px !important; border-radius: 8px !important; }
+    .eg-notif-item-icon svg { width: 14px !important; height: 14px !important; }
+    .eg-notif-item-content { padding-right: 6px !important; }
+    .eg-notif-item-title { margin-bottom: 2px !important; font-size: 11px !important; line-height: 1.25 !important; }
+    .eg-notif-item-desc { margin-bottom: 3px !important; font-size: 10px !important; line-height: 1.3 !important; }
+    .eg-notif-item-time { gap: 2px !important; font-size: 9px !important; }
+    .eg-notif-footer { padding: 8px 12px !important; font-size: 11px !important; }
+    #ulToastContainer {
+        right: max(12px, env(safe-area-inset-right, 0px));
+        bottom: calc(58px + env(safe-area-inset-bottom));
+        left: auto;
+        align-items: flex-end;
+        gap: 6px;
+    }
+    #ulToastContainer .ul-toast {
+        display: inline-flex;
+        width: fit-content !important;
+        min-width: 0 !important;
+        max-width: min(420px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+        flex: 0 1 auto;
+        align-self: flex-end;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        line-height: 1.35;
+        box-sizing: border-box;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+    #ulToastContainer .ul-toast > span {
+        width: auto;
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+    #ulToastContainer .ul-toast svg { width: 16px; height: 16px; flex: 0 0 16px; }
+    .eg-dropdown-card { right: 0 !important; width: min(250px, calc(100vw - 24px)) !important; max-width: calc(100vw - 24px); }
+    .eg-dropdown-card .eg-drop-user-header { gap: 9px; padding: 9px 11px; margin-bottom: 6px; }
+    .eg-dropdown-card .eg-drop-avatar-sm { width: 38px; height: 38px; font-size: 15px; }
+    .eg-dropdown-card .eg-drop-menu-list { gap: 1px; }
+    .eg-dropdown-card .eg-drop-menu-divider { display: block !important; height: 1px; margin: 4px 4px; }
+    .eg-dropdown-card .eg-drop-menu-item { min-height: 38px; padding: 5px 9px; border-radius: 10px; font-size: 12px; }
+    .eg-dropdown-card .eg-drop-menu-item-left { gap: 9px; }
+    .eg-dropdown-card .eg-drop-menu-icon { width: 28px; height: 28px; border-radius: 9px; }
+    .eg-dropdown-card .eg-drop-menu-icon svg { width: 14px; height: 14px; }
+    .eg-dropdown-card form .eg-drop-menu-item { width: 100%; }
+    .user-book-modal { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+    .user-book-modal-content { width: 100%; max-height: calc(100dvh - 16px); overflow-y: auto; }
+    .saas-modal-backdrop { padding-top: calc(58px + env(safe-area-inset-top, 0px)); }
+
+    [data-theme="dark"] body.user-app-body { background: #171a1d; }
+}
+
+@media (min-width: 681px) {
+    .user-mobile-bottom-nav { display: none !important; }
+}
+
+@media (min-width: 681px) and (max-width: 1023px) {
+    .ul-content :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { max-width: 100%; min-height: 44px; font-size: 16px; }
+    .ul-content :where(button, .ul-btn, [role="button"]) { min-height: 40px; touch-action: manipulation; }
+}
+
+/* Fine tune by viewport width; device brand and pixel density do not affect layout. */
+@media (max-width: 359px) {
+    .eg-navbar-inner { padding-right: 10px; padding-left: 10px; }
+    .eg-brand { gap: 7px; }
+    .eg-brand-badge { width: 38px; height: 38px; }
+    .eg-user-area { gap: 4px; }
+    .ul-content:not(.user-home-content) { padding-right: 10px; padding-left: 10px; }
+    .user-mobile-bottom-nav { padding-right: 2px; padding-left: 2px; }
+    .user-mobile-bottom-nav a { font-size: 8px; min-height: 42px; }
+    .user-mobile-bottom-nav svg { width: 18px; height: 18px; }
+    .user-book-modal { padding-right: 4px; padding-left: 4px; }
+}
+
+@media (min-width: 360px) and (max-width: 389px) {
+    .ul-content:not(.user-home-content) { padding-right: 12px; padding-left: 12px; }
+}
+
+@media (min-width: 390px) and (max-width: 430px) {
+    .ul-content:not(.user-home-content) { padding-right: 14px; padding-left: 14px; }
+}
+
+@media (min-width: 431px) and (max-width: 599px) {
+    .eg-navbar-inner { padding-right: 18px; padding-left: 18px; }
+    .ul-content:not(.user-home-content) { max-width: 600px; margin-right: auto; margin-left: auto; padding-right: 18px; padding-left: 18px; }
+    .user-mobile-bottom-nav { padding-right: max(12px, calc((100vw - 520px) / 2)); padding-left: max(12px, calc((100vw - 520px) / 2)); }
+}
+
+/* Compact tablets use the tablet header and centered content area. */
+@media (min-width: 600px) and (max-width: 767px) {
+    body.user-app-body .app { width: 100%; min-width: 0; }
+    .eg-navbar-inner { padding-right: 20px; padding-left: 20px; }
+    .ul-content { width: 100%; max-width: 760px; min-width: 0; margin-right: auto; margin-left: auto; padding: 20px 22px 30px; box-sizing: border-box; }
+    .ul-content.user-home-content { padding-bottom: 18px !important; }
+    .ul-content, .ul-content > * { min-width: 0; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    body.user-app-body .app { width: 100%; min-width: 0; }
+    .ul-content { width: 100%; max-width: 960px; min-width: 0; margin-right: auto; margin-left: auto; padding: 24px clamp(20px, 3vw, 32px); box-sizing: border-box; }
+    .ul-content, .ul-content > * { min-width: 0; }
+    .user-mobile-bottom-nav { display: none !important; }
+}
+
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 520px) {
+    body.user-app-body { --user-mobile-header-height: 54px; }
+    .eg-navbar-inner { height: 54px !important; min-height: 54px; }
+    .user-mobile-bottom-nav { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+    .user-mobile-bottom-nav a { min-height: 40px; }
+    .user-mobile-bottom-nav svg { width: 17px; height: 17px; }
+    .user-mobile-bottom-nav i { bottom: 1px; }
+    .eg-notif-card { top: 60px !important; max-height: calc(100dvh - 68px - env(safe-area-inset-bottom)) !important; }
+    .user-book-modal-content { max-height: calc(100dvh - 12px); }
+}
+
+@media (min-width: 600px) and (max-width: 680px) {
+    .ul-content:not(.user-home-content) {
+        padding-bottom: 8px !important;
+    }
+}
+
+/* Keep mobile search fields above iOS Safari's auto-zoom threshold. */
+@media (max-width: 767px) {
+    body.user-app-body input[type="search"],
+    body.user-app-body input[name*="search" i],
+    body.user-app-body input[id*="search" i],
+    body.user-app-body input[placeholder*="cari" i],
+    body.user-app-body .user-search input,
+    body.user-app-body .eg-search-input,
+    body.user-app-body .saas-search-input,
+    body.user-app-body .loans-search input {
+        font-size: 16px !important;
+        line-height: 1.25 !important;
+    }
+
+    body.user-app-body input[type="search"]::placeholder,
+    body.user-app-body input[name*="search" i]::placeholder,
+    body.user-app-body input[id*="search" i]::placeholder,
+    body.user-app-body input[placeholder*="cari" i]::placeholder,
+    body.user-app-body .user-search input::placeholder,
+    body.user-app-body .eg-search-input::placeholder,
+    body.user-app-body .saas-search-input::placeholder,
+    body.user-app-body .loans-search input::placeholder {
+        font-size: 16px !important;
+        line-height: 1.25 !important;
+    }
+
+    body.user-app-body .user-home-content .user-search input::placeholder {
+        font-size: 14px !important;
+    }
+}

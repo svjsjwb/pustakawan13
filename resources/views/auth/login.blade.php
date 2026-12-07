@@ -8,6 +8,8 @@
     <meta name="description" content="Login ke sistem perpustakaan Tiga Serangkai.">
     <meta name="color-scheme" content="dark light">
     <link rel="preload" as="image" href="{{ asset('images/bg-ts.jpeg') }}" fetchpriority="high">
+    <link rel="stylesheet"
+        href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
     <style>
         html,
         body {
@@ -43,6 +45,7 @@
             width: 100%;
             height: 100%;
             min-height: 100vh;
+            min-height: 100dvh;
             height: 100vh;
             height: 100dvh;
             overflow: hidden !important;
@@ -50,8 +53,25 @@
             align-items: center;
             justify-content: center;
             box-sizing: border-box;
-            padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+            padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
         }
+
+        /* Login-only density: keep the centered two-column composition, reduce its dimensions. */
+        .login-container {
+            width: min(900px, 92vw);
+            max-width: 900px;
+            min-height: 460px;
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 366px);
+            border-radius: 24px;
+        }
+
+        .login-panel { padding: clamp(22px, 2.3vw, 28px); }
+        .login-logo { width: 90px; height: 90px; margin-bottom: 14px; }
+        .login-header h2 { font-size: 24px; }
+        .form-group { margin-bottom: 9px; }
+        .input-wrapper { height: 44px; }
+        .login-button { height: 44px; }
+        .login-card { max-width: 340px; }
 
         /* Responsive: medium-short screen (laptops ~768px height) */
         @media (max-height: 780px) {
@@ -60,29 +80,29 @@
             }
 
             .login-container {
-                min-height: 520px !important;
+                min-height: 432px !important;
             }
 
             .login-intro {
-                padding: 36px 40px !important;
+                padding: 32px 36px !important;
             }
 
             .login-logo {
-                width: 90px !important;
-                height: 90px !important;
-                margin-bottom: 16px !important;
+                width: 84px !important;
+                height: 84px !important;
+                margin-bottom: 14px !important;
             }
 
             .login-panel {
-                padding: 32px 30px !important;
+                padding: 28px 26px !important;
             }
 
             .login-header h2 {
-                font-size: 28px !important;
+                font-size: 26px !important;
             }
 
             .form-group {
-                margin-bottom: 12px !important;
+                margin-bottom: 10px !important;
             }
         }
 
@@ -94,7 +114,7 @@
             }
 
             .login-container {
-                min-height: 460px !important;
+                min-height: 430px !important;
             }
 
             .login-intro {
@@ -102,17 +122,17 @@
             }
 
             .login-logo {
-                width: 70px !important;
-                height: 70px !important;
-                margin-bottom: 10px !important;
+                width: 66px !important;
+                height: 66px !important;
+                margin-bottom: 8px !important;
             }
 
             .login-panel {
-                padding: 20px 22px !important;
+                padding: 18px 20px !important;
             }
 
             .login-header h2 {
-                font-size: 24px !important;
+                font-size: 22px !important;
             }
 
             .form-group {
@@ -130,7 +150,12 @@
 
             .login-container {
                 grid-template-columns: 1fr !important;
-                max-width: 430px !important;
+                width: 88vw !important;
+                width: min(88vw, 376px) !important;
+                max-width: 376px !important;
+                min-height: auto !important;
+                height: auto !important;
+                transform: none;
             }
 
             .login-intro {
@@ -138,39 +163,75 @@
             }
 
             .login-panel {
-                padding: 24px 20px !important;
+                padding: 14px !important;
+                padding: clamp(11px, 3.3vw, 16px) !important;
                 border-left: none !important;
             }
         }
 
         /* Responsive: mobile */
         @media (max-width: 480px) {
+            html, body {
+                height: auto !important;
+                min-height: 100%;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+            }
             .login-page {
-                height: 100vh !important;
-                height: 100dvh !important;
-                overflow: hidden !important;
+                height: auto !important;
+                min-height: 100dvh !important;
+                overflow: visible !important;
                 padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
             }
 
             .login-container {
+                width: 88vw !important;
+                width: min(88vw, 338px) !important;
+                max-width: 338px !important;
+                min-height: auto !important;
+                height: auto !important;
                 border-radius: 18px !important;
+                transform: none;
             }
 
             .login-panel {
-                padding: 18px 16px !important;
+                padding: 13px !important;
+                padding: clamp(11px, 3.2vw, 15px) !important;
             }
 
             .login-header h2 {
-                font-size: 22px !important;
+                font-size: 19px !important;
             }
 
             .form-group {
                 margin-bottom: 7px !important;
             }
+
+            .login-form .input-wrapper {
+                position: relative;
+                display: flex;
+                height: 44px;
+                align-items: center;
+            }
+            .login-form .input-wrapper input {
+                box-sizing: border-box;
+                flex: 1 1 0;
+                min-width: 0;
+                height: 100%;
+                padding: 0 14px 0 0;
+                font-family: inherit;
+                font-size: 16px !important;
+                line-height: 1.25;
+                text-align: left;
+            }
+            .login-form .password-wrapper input { padding: 0 48px 0 4px; }
+        }
+
+        @media (max-width: 900px) and (max-height: 560px) {
+            html, body { height: auto !important; min-height: 100%; overflow-y: auto !important; }
+            .login-page { height: auto !important; min-height: 100dvh !important; overflow-y: auto !important; }
         }
     </style>
-    <link rel="stylesheet"
-        href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -309,7 +370,7 @@
 
                     <a href="{{ route('google.redirect') }}" class="google-button" id="googleLoginBtn">
                         <span class="google-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
                                 <path fill="#4285F4"
                                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                                 <path fill="#34A853"

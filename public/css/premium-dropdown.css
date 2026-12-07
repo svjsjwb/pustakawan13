@@ -50,21 +50,21 @@ body.dark-theme {
 .pd-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 18px;
-    height: 44px;
+    gap: 8px;
+    padding: 0 15px;
+    height: 40px;
     background: var(--pd-surface);
     border: 1.5px solid var(--pd-border);
     border-radius: var(--pd-radius-trigger);
     color: var(--pd-text);
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 600;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     cursor: pointer;
     transition: var(--pd-transition);
     box-shadow: var(--pd-shadow-trigger);
     white-space: nowrap;
-    min-width: 160px;
+    min-width: 145px;
     outline: none;
     -webkit-appearance: none;
     appearance: none;
@@ -238,7 +238,7 @@ body.dark-theme {
     border: 1.5px solid var(--pd-border);
     border-radius: var(--pd-radius-panel);
     box-shadow: var(--pd-shadow-panel);
-    padding: 8px;
+    padding: 6px;
     z-index: 9999;
     opacity: 0;
     visibility: hidden;
@@ -281,12 +281,13 @@ body.dark-theme {
 .pd-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 11px 12px;
+    gap: 10px;
+    min-height: 40px;
+    padding: 8px 10px;
     border-radius: var(--pd-radius-item);
     cursor: pointer;
     color: var(--pd-text);
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 500;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     transition: var(--pd-transition);
@@ -317,8 +318,8 @@ body.dark-theme {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 9px;
     background: rgba(15, 118, 110, 0.06);
     color: var(--pd-muted);

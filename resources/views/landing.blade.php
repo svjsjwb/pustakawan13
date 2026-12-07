@@ -126,6 +126,7 @@
             width: 100%;
             height: 100%;
             min-height: 100vh;
+            min-height: 100dvh;
             height: 100vh;
             height: 100dvh;
             overflow: hidden !important;
@@ -140,6 +141,21 @@
                      max(20px, env(safe-area-inset-left));
         }
 
+        /* Keep the login shown after logout at the same compact size as /login. */
+        #login-stage .login-container {
+            width: min(900px, 92vw);
+            max-width: 900px;
+            min-height: 460px;
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 366px);
+        }
+        #login-stage .login-panel { padding: clamp(22px, 2.3vw, 28px); }
+        #login-stage .login-logo { width: 90px; height: 90px; margin-bottom: 14px; }
+        #login-stage .login-header h2 { font-size: 24px; }
+        #login-stage .form-group { margin-bottom: 9px; }
+        #login-stage .input-wrapper { height: 44px; }
+        #login-stage .login-button { height: 44px; }
+        #login-stage .login-card { max-width: 340px; }
+
         @media (max-height: 780px) {
             #login-stage .login-page {
                 padding: max(14px, env(safe-area-inset-top))
@@ -148,24 +164,24 @@
                          max(18px, env(safe-area-inset-left)) !important;
             }
             #login-stage .login-container {
-                min-height: 520px !important;
+                min-height: 432px !important;
             }
             #login-stage .login-intro {
-                padding: 36px 40px !important;
+                padding: 32px 36px !important;
             }
             #login-stage .login-logo {
-                width: 90px !important;
-                height: 90px !important;
-                margin-bottom: 16px !important;
+                width: 84px !important;
+                height: 84px !important;
+                margin-bottom: 14px !important;
             }
             #login-stage .login-panel {
-                padding: 32px 30px !important;
+                padding: 28px 26px !important;
             }
             #login-stage .login-header h2 {
-                font-size: 28px !important;
+                font-size: 26px !important;
             }
             #login-stage .form-group {
-                margin-bottom: 12px !important;
+                margin-bottom: 10px !important;
             }
         }
 
@@ -178,21 +194,21 @@
                 overflow-y: auto !important;
             }
             #login-stage .login-container {
-                min-height: 460px !important;
+                min-height: 430px !important;
             }
             #login-stage .login-intro {
                 padding: 22px 28px !important;
             }
             #login-stage .login-logo {
-                width: 70px !important;
-                height: 70px !important;
-                margin-bottom: 10px !important;
+                width: 66px !important;
+                height: 66px !important;
+                margin-bottom: 8px !important;
             }
             #login-stage .login-panel {
-                padding: 20px 22px !important;
+                padding: 18px 20px !important;
             }
             #login-stage .login-header h2 {
-                font-size: 24px !important;
+                font-size: 22px !important;
             }
             #login-stage .form-group {
                 margin-bottom: 8px !important;
@@ -201,17 +217,57 @@
 
         @media (max-width: 900px) {
             #login-stage .login-page { height: 100vh !important; height: 100dvh !important; overflow: hidden !important; }
-            #login-stage .login-container { grid-template-columns: 1fr !important; max-width: 430px !important; }
+            #login-stage .login-container { grid-template-columns: 1fr !important; width: 88vw !important; width: min(88vw, 376px) !important; max-width: 376px !important; min-height: auto !important; height: auto !important; transform: none; }
             #login-stage .login-intro { display: none !important; }
-            #login-stage .login-panel { padding: 24px 20px !important; border-left: none !important; }
+            #login-stage .login-panel { padding: 14px !important; padding: clamp(11px, 3.3vw, 16px) !important; border-left: none !important; }
+            #login-stage .login-form input,
+            #login-stage .login-form select,
+            #login-stage .login-form textarea { font-size: 16px !important; }
         }
 
         @media (max-width: 480px) {
             #login-stage .login-page { height: 100vh !important; height: 100dvh !important; overflow: hidden !important; padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important; }
-            #login-stage .login-container { border-radius: 18px !important; }
-            #login-stage .login-panel { padding: 18px 16px !important; }
-            #login-stage .login-header h2 { font-size: 22px !important; }
+            #login-stage .login-container { width: 88vw !important; width: min(88vw, 338px) !important; max-width: 338px !important; min-height: auto !important; height: auto !important; border-radius: 18px !important; transform: none; }
+            #login-stage .login-panel { padding: 13px !important; padding: clamp(11px, 3.2vw, 15px) !important; }
+            #login-stage .login-header h2 { font-size: 19px !important; }
             #login-stage .form-group { margin-bottom: 7px !important; }
+            #login-stage .login-form .input-wrapper:not(.password-wrapper) .input-icon { flex: 0 0 32px; width: 32px; }
+            #login-stage .login-form .input-wrapper:not(.password-wrapper) input { padding-right: 4px; }
+        }
+
+        @media (max-width: 900px) and (max-height: 600px) {
+            #login-stage { overflow-x: hidden !important; overflow-y: auto !important; }
+            #login-stage .login-page { height: auto !important; min-height: 100dvh !important; overflow: visible !important; }
+        }
+
+        /* Mobile landing footer: retain only the copyright bar. */
+        @media (max-width: 680px) {
+            #landing-stage .site-footer {
+                height: auto !important;
+                min-height: 36px;
+                flex: 0 0 auto !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+            #landing-stage .site-footer::before,
+            #landing-stage .site-footer .footer-top-wave,
+            #landing-stage .site-footer .footer-main,
+            #landing-stage .site-footer .footer-leaf-decor {
+                display: none !important;
+            }
+            #landing-stage .site-footer .footer-bottom-wrap {
+                display: flex;
+                height: 36px;
+                min-height: 36px;
+                flex: 0 0 36px;
+                padding: 5px 8px;
+            }
+            #landing-stage .site-footer .footer-copyright {
+                font-size: 10px;
+                letter-spacing: 0;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
         }
 
         body.is-login-active #landing-stage {

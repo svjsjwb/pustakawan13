@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>@yield('title', 'Perpustakaan Tiga Serangkai')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -46,9 +46,12 @@
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/responsive-overrides.css') }}?v={{ file_exists(public_path('css/responsive-overrides.css')) ? filemtime(public_path('css/responsive-overrides.css')) : time() }}">
     <link rel="stylesheet" href="{{ asset('css/dark-theme.css') }}?v={{ file_exists(public_path('css/dark-theme.css')) ? filemtime(public_path('css/dark-theme.css')) : time() }}">
+    @if (Auth::check() && !Auth::user()->isAdmin())
+        <link rel="stylesheet" href="{{ asset('css/user-mobile.css') }}?v={{ file_exists(public_path('css/user-mobile.css')) ? filemtime(public_path('css/user-mobile.css')) : '1.0' }}">
+    @endif
 </head>
 
-<body>
+<body class="user-app-body @yield('body_class')">
 
     <div class="app">
         @hasSection('navbar')
@@ -73,6 +76,11 @@
 
             @yield('content')
         </main>
+
+        @if (Auth::check() && !Auth::user()->isAdmin())
+            @include('partials.user-mobile-copyright')
+            @include('partials.user-mobile-bottom-nav')
+        @endif
 
         @include('partials.footer')
     </div>

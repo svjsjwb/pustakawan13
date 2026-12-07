@@ -1,6 +1,6 @@
 @extends('layouts.user')
 @section('title', 'Katalog Koleksi Buku – Perpustakaan Digital')
-@section('content_class', 'catalog-content-override')
+@section('content_class', request()->filled('open_book') ? 'catalog-content-override catalog-book-detail-pending' : 'catalog-content-override')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/user-catalog.css') }}?v={{ file_exists(public_path('css/user-catalog.css')) ? filemtime(public_path('css/user-catalog.css')) : time() }}">
@@ -14,11 +14,13 @@
     <div class="saas-hero-bg-pattern"></div>
     <div class="saas-hero-content">
         <div class="saas-hero-text">
+            <p class="catalog-hero-kicker">KOLEKSI LENGKAP</p>
             <h1 class="saas-hero-title">
                 Katalog <span class="highlight">Koleksi Buku</span>
             </h1>
             <p class="saas-hero-desc">
-                Jelajahi beragam koleksi buku pilihan dari berbagai kategori untuk menemukan bacaan yang sesuai dengan minat dan kebutuhan Anda.
+                <span class="desktop-catalog-copy">Jelajahi beragam koleksi buku pilihan dari berbagai kategori untuk menemukan bacaan yang sesuai dengan minat dan kebutuhan Anda.</span>
+                <span class="mobile-catalog-copy">Jelajahi beragam koleksi buku untuk menemukan bacaan sesuai minat dan kebutuhan Anda.</span>
             </p>
         </div>
 
@@ -38,6 +40,11 @@
     </div>
 </section>
 
+<div class="catalog-guidance" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8 14c-1.2-1-2-2.5-2-4a6 6 0 0 1 12 0c0 1.5-.8 3-2 4-.7.6-1 1.3-1 2h-6c0-.7-.3-1.4-1-2Z"/><path d="M12 2v1"/></svg>
+    <span>Arahkan kursor atau klik kartu buku untuk melihat tombol <strong>Detail 3D &amp; Reservasi</strong></span>
+</div>
+
 {{-- 2. SEARCH BAR (60px) DENGAN FOCUS GLOW & GRADIENT BUTTON --}}
 <div class="saas-search-container">
     <form method="GET" action="{{ route('user.catalog') }}" class="saas-search-form" id="searchFilterForm">
@@ -51,6 +58,7 @@
                class="saas-search-input"
                value="{{ $search }}"
                placeholder="Cari judul buku, penulis, penerbit, atau ISBN..."
+               data-mobile-placeholder="Cari judul buku, penulis, penerbit..."
                autocomplete="off">
 
         {{-- Preserve category & status in hidden inputs if set --}}
@@ -72,7 +80,8 @@
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <span>Cari Buku</span>
+            <span class="desktop-catalog-copy">Cari Buku</span>
+            <span class="mobile-catalog-copy">Cari</span>
         </button>
     </form>
 </div>
@@ -92,6 +101,7 @@
                     class="pd-trigger {{ $isAllActive ? 'has-value' : '' }}"
                     id="triggerAllCategories"
                     onclick="selectSubcategory('', '')"
+                    aria-pressed="{{ $isAllActive ? 'true' : 'false' }}"
                     aria-label="Semua Kategori">
                 <span class="pd-trigger-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -119,6 +129,8 @@
                         class="pd-trigger {{ $isGroupActive ? 'has-value' : '' }}"
                         aria-haspopup="true"
                         aria-expanded="false"
+                        aria-pressed="{{ $isGroupActive ? 'true' : 'false' }}"
+                        aria-label="Tampilkan semua buku kategori {{ $category->name }}"
                         id="catTrigger_{{ $category->id }}">
                     <span class="pd-trigger-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -130,7 +142,7 @@
                         {{ $category->name }}
                     </span>
                     <span class="pd-trigger-count">{{ $groupTotal }}</span>
-                    <span class="pd-trigger-arrow">
+                    <span class="pd-trigger-arrow" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </span>
                 </button>
@@ -176,7 +188,6 @@
             </div>
         @endforeach
     </div>
-
     {{-- Premium Custom Dropdowns: Status & Sorting --}}
     <div class="saas-dropdowns-group">
 
@@ -284,16 +295,56 @@
     </div>
 </div>
 
-{{-- Result Meta / Reset indicator (AJAX Container) --}}
-<div class="saas-active-meta" id="catalogMetaContainer">
-    @include('user.partials.catalog-meta')
+<div class="catalog-meta-controls">
+    <button type="button" class="catalog-mobile-filter-trigger" id="catalogMobileFilterOpen" aria-haspopup="dialog" aria-controls="catalogMobileFilterSheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <span>Filter</span>
+        <span class="catalog-mobile-filter-count" id="catalogMobileFilterCount" hidden></span>
+    </button>
+    {{-- Result Meta / Reset indicator (AJAX Container) --}}
+    <div class="saas-active-meta" id="catalogMetaContainer">
+        @include('user.partials.catalog-meta')
+    </div>
+</div>
+
+<div class="catalog-mobile-filter-overlay" id="catalogMobileFilterOverlay" aria-hidden="true">
+    <section class="catalog-mobile-filter-sheet" id="catalogMobileFilterSheet" role="dialog" aria-modal="true" aria-labelledby="catalogMobileFilterTitle" tabindex="-1">
+        <div class="catalog-sheet-handle" aria-hidden="true"></div>
+        <header class="catalog-sheet-header">
+            <div>
+                <h2 id="catalogMobileFilterTitle">Filter &amp; Urutkan Koleksi</h2>
+                <p>Sesuaikan pilihan buku sesuai kebutuhan</p>
+            </div>
+            <button type="button" class="catalog-sheet-close" id="catalogMobileFilterClose" aria-label="Tutup filter">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12"/></svg>
+            </button>
+        </header>
+        <div class="catalog-sheet-content">
+            <section class="catalog-sheet-section">
+                <div class="catalog-sheet-section-heading"><h3>Kategori Buku</h3><span id="catalogSheetCategorySummary">• Semua Koleksi</span></div>
+                <div class="catalog-sheet-options catalog-sheet-category-options" id="catalogSheetCategories"></div>
+                <div class="catalog-sheet-subcategories" id="catalogSheetSubcategories" hidden></div>
+            </section>
+            <section class="catalog-sheet-section">
+                <h3>Status Ketersediaan</h3>
+                <div class="catalog-sheet-options catalog-sheet-status-options" id="catalogSheetStatuses"></div>
+            </section>
+            <section class="catalog-sheet-section">
+                <h3>Urutkan Berdasarkan</h3>
+                <div class="catalog-sheet-options" id="catalogSheetSorts"></div>
+            </section>
+        </div>
+        <footer class="catalog-sheet-actions">
+            <button type="button" class="catalog-sheet-reset-footer" id="catalogMobileFilterResetFooter">Reset ( <span class="catalog-sheet-reset-count">0</span> )</button>
+            <button type="button" class="catalog-sheet-apply" id="catalogMobileFilterApply"><span>Terapkan Filter</span><span class="catalog-sheet-apply-count">0 Terpilih</span></button>
+        </footer>
+    </section>
 </div>
 
 {{-- 4. 5-COLUMN RESPONSIVE BOOK GRID (AJAX Container) --}}
 <div id="catalogGridContainer">
     @include('user.partials.catalog-grid')
 </div>
-
 
 {{-- ==========================================================================
      5. MODAL DETAIL BUKU (1000px) DENGAN 3D BUKU SOLID 6 SISI (36px)
@@ -363,6 +414,13 @@
         // Toggle open/close
         trigger.addEventListener('click', function(e) {
             e.stopPropagation();
+            if (wrapper.classList.contains('pd-category-wrapper')
+                && wrapper.dataset.categoryId
+                && window.matchMedia('(max-width: 767px)').matches) {
+                e.preventDefault();
+                selectSubcategory(wrapper.dataset.categoryId, '', e);
+                return;
+            }
             if (wrapper.classList.contains('is-open')) {
                 closeAll();
             } else {
@@ -493,6 +551,7 @@ function fetchCatalog(newParams = {}, pushHistory = true) {
 
             // Sync visual state for sort dropdown
             syncSortUiState(window.catalogState.sort);
+            window.syncMobileCatalogFilters?.();
 
             // Update browser URL
             if (pushHistory) {
@@ -593,6 +652,7 @@ function syncCategoryUiState(catId, subId) {
 
         wrapper.classList.toggle('has-active-category', isActiveGroup);
         trigger?.classList.toggle('has-value', isActiveGroup);
+        trigger?.setAttribute('aria-pressed', isActiveGroup ? 'true' : 'false');
 
         wrapper.querySelectorAll('.pd-category-option').forEach(option => {
             const optSubId = option.dataset.subId !== undefined ? option.dataset.subId : (option.dataset.subcategoryId || '');
@@ -607,6 +667,7 @@ function syncCategoryUiState(catId, subId) {
     const allCatTrigger = document.getElementById('triggerAllCategories');
     allCatWrapper?.classList.toggle('has-active-category', !hasCategory);
     allCatTrigger?.classList.toggle('has-value', !hasCategory);
+    allCatTrigger?.setAttribute('aria-pressed', !hasCategory ? 'true' : 'false');
 }
 
 function syncStatusUiState(status) {
@@ -651,6 +712,35 @@ function syncSortUiState(sort) {
 document.addEventListener('DOMContentLoaded', () => {
     const searchForm = document.getElementById('searchFilterForm');
     const searchInput = document.getElementById('saasSearchInput');
+    const categoryStrip = document.querySelector('.catalog-content-override .saas-category-dropdowns');
+    if (categoryStrip) {
+        let categoryScrollSettleTimer;
+        const alignLastCategoryAtRightEdge = () => {
+            if (!window.matchMedia('(max-width: 767px)').matches) return;
+            const maxScrollLeft = categoryStrip.scrollWidth - categoryStrip.clientWidth;
+            if (maxScrollLeft <= 0 || categoryStrip.scrollLeft < maxScrollLeft - 3) return;
+
+            const lastCategory = categoryStrip.lastElementChild;
+            if (!lastCategory) return;
+            const blankRightSpace = categoryStrip.getBoundingClientRect().right - lastCategory.getBoundingClientRect().right;
+            if (blankRightSpace > 2) {
+                categoryStrip.scrollTo({ left: categoryStrip.scrollLeft + blankRightSpace, behavior: 'auto' });
+            }
+        };
+        categoryStrip.addEventListener('scroll', () => {
+            window.clearTimeout(categoryScrollSettleTimer);
+            categoryScrollSettleTimer = window.setTimeout(alignLastCategoryAtRightEdge, 100);
+        }, { passive: true });
+    }
+
+    const syncSearchPlaceholder = () => {
+        if (!searchInput) return;
+        searchInput.placeholder = window.matchMedia('(max-width: 767px)').matches
+            ? searchInput.dataset.mobilePlaceholder
+            : 'Cari judul buku, penulis, penerbit, atau ISBN...';
+    };
+    syncSearchPlaceholder();
+    window.addEventListener('resize', syncSearchPlaceholder, { passive: true });
 
     // Submit form via AJAX saat klik "Cari Buku"
     if (searchForm && searchInput) {
@@ -663,6 +753,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Intercept pagination clicks inside gridContainer
     const gridContainer = document.getElementById('catalogGridContainer');
     if (gridContainer) {
+        gridContainer.addEventListener('pointerover', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const card = e.target.closest('.saas-book-card');
+            if (!card || card.contains(e.relatedTarget)) return;
+            card.classList.add('is-pointer-hover');
+        });
+        gridContainer.addEventListener('pointerout', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const card = e.target.closest('.saas-book-card');
+            if (!card || card.contains(e.relatedTarget)) return;
+            card.classList.remove('is-pointer-hover');
+        });
+
         gridContainer.addEventListener('click', (e) => {
             const link = e.target.closest('.ucat-pagination-wrapper a, .pagination a');
             if (link && link.href) {
@@ -676,8 +779,240 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.getElementById('catalogMobileFilterOverlay');
+    const sheet = document.getElementById('catalogMobileFilterSheet');
+    const categoryOptions = document.getElementById('catalogSheetCategories');
+    const subcategoryPanels = document.getElementById('catalogSheetSubcategories');
+    const statusOptions = document.getElementById('catalogSheetStatuses');
+    const sortOptions = document.getElementById('catalogSheetSorts');
+    if (!overlay || !sheet || !categoryOptions || !subcategoryPanels || !statusOptions || !sortOptions) return;
+
+    let draft = null;
+    const makeOption = (group, text, values, count = null, detail = '') => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'catalog-sheet-option';
+        button.dataset.filterGroup = group;
+        Object.entries(values).forEach(([key, value]) => button.dataset[key] = value ?? '');
+        button.append(document.createTextNode(text));
+        if (count !== null && count !== '') {
+            const counter = document.createElement('span');
+            counter.className = 'option-count';
+            counter.textContent = detail ? `${count} ${detail}` : count;
+            button.append(counter);
+        }
+        return button;
+    };
+
+    categoryOptions.append(makeOption('category', 'Semua Kategori', { categoryId: '', subcategoryId: '' }, document.querySelector('#triggerAllCategories .pd-trigger-count')?.textContent.trim() || null));
+    const categoryPanelById = new Map();
+    document.querySelectorAll('.pd-category-wrapper[data-category-id]').forEach((wrapper, index) => {
+        const categoryId = wrapper.dataset.categoryId;
+        const categoryLabel = wrapper.dataset.categoryLabel || wrapper.querySelector('.pd-trigger-label')?.textContent.trim();
+        const parentOption = wrapper.querySelector('.pd-category-parent-btn');
+        const parentCount = parentOption?.querySelector('.pd-category-count')?.textContent.trim() || null;
+        const toggle = makeOption('category-toggle', categoryLabel, { categoryId }, parentCount);
+        toggle.classList.add('catalog-sheet-category-toggle');
+        toggle.setAttribute('aria-expanded', 'false');
+        const chevron = document.createElement('span');
+        chevron.className = 'catalog-category-chevron';
+        toggle.append(chevron);
+        categoryOptions.append(toggle);
+
+        const panel = document.createElement('div');
+        panel.className = 'catalog-sheet-options catalog-sheet-subcategory-group';
+        panel.dataset.categoryId = categoryId;
+        panel.hidden = true;
+        const panelHeading = document.createElement('div');
+        panelHeading.className = 'catalog-sheet-subcategory-heading';
+        const headingText = document.createElement('span');
+        headingText.textContent = `${index + 1}. ${categoryLabel}${parentCount ? ` (${parentCount} buku)` : ''}`;
+        const selectAll = makeOption('category', 'Pilih Semua', { categoryId, subcategoryId: '' });
+        selectAll.classList.add('catalog-sheet-select-all');
+        panelHeading.append(headingText, selectAll);
+        panel.append(panelHeading);
+        const subcategoryIds = [];
+        wrapper.querySelectorAll('.pd-subcat-btn').forEach(option => {
+            const label = option.querySelector('.pd-item-label')?.textContent.trim();
+            const count = option.querySelector('.pd-category-count')?.textContent.trim() || null;
+            const subcategoryId = option.dataset.subId || '';
+            subcategoryIds.push(subcategoryId);
+            const subcategoryOption = makeOption('category', label, { categoryId, subcategoryId }, count);
+            subcategoryOption.classList.add('catalog-sheet-subcategory-option');
+            const labelElement = document.createElement('span');
+            labelElement.className = 'catalog-sheet-subcategory-label';
+            labelElement.textContent = subcategoryOption.firstChild?.textContent || label;
+            subcategoryOption.firstChild?.replaceWith(labelElement);
+            const countWidth = (subcategoryOption.querySelector('.option-count')?.textContent || '').length * 5;
+            subcategoryOption.style.minWidth = `${Math.ceil(labelElement.textContent.length * 6.2 + countWidth + 48)}px`;
+            panel.append(subcategoryOption);
+        });
+        subcategoryPanels.append(panel);
+        categoryPanelById.set(categoryId, { panel, toggle, subcategoryIds });
+    });
+
+    const expandCategory = categoryId => {
+        categoryPanelById.forEach(({ panel, toggle }, id) => {
+            // Keep both category groups visible so users can compare/select
+            // either set of subcategories without switching panels.
+            panel.hidden = false;
+            const active = id === String(categoryId || '');
+            toggle.setAttribute('aria-expanded', 'true');
+            toggle.classList.toggle('is-expanded', active);
+        });
+        subcategoryPanels.hidden = false;
+    };
+
+    document.querySelectorAll('#pdStatusPanel .pd-item').forEach(option => {
+        const value = option.dataset.value || '';
+        const label = value === '' ? 'Semua' : (option.dataset.label || option.querySelector('.pd-item-label')?.textContent.trim());
+        statusOptions.append(makeOption('status', label, { value }));
+    });
+    document.querySelectorAll('#pdSortPanel .pd-item[data-value]').forEach(option => {
+        const value = option.dataset.value || 'terbaru';
+        const labels = { az: 'Judul A-Z', za: 'Judul Z-A', terlama: 'Terlama', terbaru: 'Terbaru' };
+        sortOptions.append(makeOption('sort', labels[value] || option.dataset.label, { value }));
+    });
+
+    const paintOptions = () => {
+        if (!draft) return;
+        let selectedCategoryCount = 0;
+        const selectedCategoryId = String(draft.category_id || '');
+        const selectedSubcategoryId = String(draft.subcategory_id || '');
+        if (selectedCategoryId) {
+            const selectedCategory = categoryPanelById.get(selectedCategoryId);
+            selectedCategoryCount = selectedSubcategoryId ? 1 : (selectedCategory?.subcategoryIds.length || 0);
+        }
+        document.querySelectorAll('.catalog-sheet-option').forEach(option => {
+            let selected = false;
+            if (option.dataset.filterGroup === 'category') {
+                const optionCategoryId = option.dataset.categoryId || '';
+                const optionSubcategoryId = option.dataset.subcategoryId || '';
+                const categorySelected = optionCategoryId === selectedCategoryId;
+                selected = categorySelected && (option.classList.contains('catalog-sheet-select-all')
+                    ? !selectedSubcategoryId
+                    : optionSubcategoryId
+                        ? (!selectedSubcategoryId || optionSubcategoryId === selectedSubcategoryId)
+                        : (!optionCategoryId && !selectedCategoryId));
+            }
+            if (option.dataset.filterGroup === 'status') selected = option.dataset.value === String(draft.status || '');
+            if (option.dataset.filterGroup === 'sort') selected = option.dataset.value === String(draft.sort || 'terbaru');
+            option.classList.toggle('is-selected', selected);
+            option.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+        categoryPanelById.forEach(({ toggle }, id) => {
+            toggle.classList.toggle('is-current', String(draft.category_id || '') === id);
+        });
+        const hasCategory = Boolean(selectedCategoryId || selectedSubcategoryId);
+        const selectedCount = selectedCategoryCount + Number(Boolean(draft.status)) + Number(Boolean(draft.sort && draft.sort !== 'terbaru'));
+        const badge = document.getElementById('catalogMobileFilterCount');
+        if (badge) {
+            badge.textContent = selectedCount;
+            badge.hidden = selectedCount === 0;
+        }
+        const summary = document.getElementById('catalogSheetCategorySummary');
+        if (summary) {
+            summary.textContent = hasCategory ? `${selectedCategoryCount} Kategori Terpilih` : '• Semua Koleksi';
+            summary.classList.toggle('is-filtered', hasCategory);
+        }
+        document.querySelectorAll('.catalog-sheet-reset-count').forEach(count => count.textContent = selectedCount);
+        const applyCount = document.querySelector('.catalog-sheet-apply-count');
+        if (applyCount) applyCount.textContent = `${selectedCount} Terpilih`;
+    };
+
+    const closeSheet = () => {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('catalog-filter-sheet-open');
+        document.getElementById('catalogMobileFilterOpen')?.focus({ preventScroll: true });
+    };
+    const openSheet = () => {
+        draft = { ...window.catalogState };
+        expandCategory(draft.category_id || '');
+        paintOptions();
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('catalog-filter-sheet-open');
+        sheet.focus({ preventScroll: true });
+    };
+    window.syncMobileCatalogFilters = () => {
+        if (!overlay.classList.contains('is-open')) draft = { ...window.catalogState };
+        paintOptions();
+    };
+
+    document.getElementById('catalogMobileFilterOpen')?.addEventListener('click', openSheet);
+    document.getElementById('catalogMobileFilterClose')?.addEventListener('click', closeSheet);
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeSheet(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && overlay.classList.contains('is-open')) closeSheet(); });
+
+    categoryOptions.addEventListener('click', event => {
+        const toggle = event.target.closest('.catalog-sheet-category-toggle');
+        if (toggle) {
+            const categoryId = toggle.dataset.categoryId;
+            draft.category_id = categoryId;
+            draft.subcategory_id = '';
+            draft.main_category = '';
+            draft.sub_category = '';
+            expandCategory(categoryId);
+            paintOptions();
+            return;
+        }
+    });
+
+    [categoryOptions, subcategoryPanels, statusOptions, sortOptions].forEach(container => container.addEventListener('click', event => {
+        const option = event.target.closest('.catalog-sheet-option');
+        if (!option || !draft || option.dataset.filterGroup === 'category-toggle') return;
+        if (option.dataset.filterGroup === 'category') {
+            draft.category_id = option.dataset.categoryId || '';
+            draft.subcategory_id = option.dataset.subcategoryId || '';
+            draft.main_category = '';
+            draft.sub_category = '';
+            expandCategory(draft.category_id);
+        } else if (option.dataset.filterGroup === 'status') {
+            draft.status = option.dataset.value || '';
+        } else if (option.dataset.filterGroup === 'sort') {
+            draft.sort = option.dataset.value || 'terbaru';
+        }
+        paintOptions();
+    }));
+
+    const resetDraftFilters = () => {
+        draft = { ...draft, category_id: '', subcategory_id: '', main_category: '', sub_category: '', status: '', sort: 'terbaru' };
+        expandCategory('');
+        paintOptions();
+    };
+    document.getElementById('catalogMobileFilterResetFooter')?.addEventListener('click', resetDraftFilters);
+    document.getElementById('catalogMobileFilterApply')?.addEventListener('click', () => {
+        if (!draft) return;
+        const filters = { category_id: draft.category_id || '', subcategory_id: draft.subcategory_id || '', main_category: '', sub_category: '', status: draft.status || '', sort: draft.sort || 'terbaru', page: 1 };
+        closeSheet();
+        fetchCatalog(filters);
+    });
+    window.syncMobileCatalogFilters();
+});
+
 // Handle browser Back/Forward
 window.addEventListener('popstate', (e) => {
+    const detailBackdrop = document.getElementById('saasBookModalBackdrop');
+    const detailIsOpen = detailBackdrop?.classList.contains('active');
+
+    if (e.state?.__catalogBookDetailId) {
+        if (!detailIsOpen) {
+            const detailCard = Array.from(document.querySelectorAll('.saas-book-card'))
+                .find(card => card.dataset.id === String(e.state.__catalogBookDetailId));
+            if (detailCard) openCatalogModal(detailCard, { fromHistory: true });
+        }
+        return;
+    }
+
+    if (detailIsOpen) {
+        closeCatalogModal({ fromHistory: true });
+        if (e.state?.__catalogBase) return;
+    }
+
+    if (e.state?.__catalogBase) return;
+
     if (e.state) {
         fetchCatalog(e.state, false);
     } else {
@@ -699,13 +1034,46 @@ document.addEventListener('DOMContentLoaded', function() {
     const requestedBookId = new URLSearchParams(window.location.search).get('open_book');
     if (!requestedBookId) return;
 
-    const matchingCard = Array.from(document.querySelectorAll('.saas-book-card'))
-        .find(card => card.dataset.id === requestedBookId);
-    if (matchingCard) {
+    let opened = false;
+    let observer;
+    const tryOpenRequestedBook = () => {
+        if (opened) return true;
+        const matchingCard = Array.from(document.querySelectorAll('.saas-book-card'))
+            .find(card => card.dataset.id === requestedBookId);
+        if (!matchingCard) return false;
+
+        opened = true;
+        observer?.disconnect();
+        // Saat datang dari beranda, tampilkan detail langsung tanpa jeda fade
+        // yang memperlihatkan katalog di belakang modal.
+        const detailBackdrop = document.getElementById('saasBookModalBackdrop');
+        const detailDialog = document.getElementById('saasBookModalDialog');
+        if (detailBackdrop) detailBackdrop.style.transition = 'none';
+        detailDialog?.classList.add('home-book-detail-enter');
         openCatalogModal(matchingCard);
+        if (detailBackdrop) {
+            requestAnimationFrame(() => {
+                detailBackdrop.style.removeProperty('transition');
+            });
+        }
         url.searchParams.delete('open_book');
         window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        return true;
+    };
+
+    if (tryOpenRequestedBook()) return;
+    const grid = document.getElementById('catalogGridContainer');
+    if (!grid || !('MutationObserver' in window)) {
+        document.querySelector('main.catalog-book-detail-pending')?.classList.remove('catalog-book-detail-pending');
+        return;
     }
+
+    observer = new MutationObserver(tryOpenRequestedBook);
+    observer.observe(grid, { childList: true, subtree: true });
+    window.setTimeout(() => {
+        observer?.disconnect();
+        if (!opened) document.querySelector('main.catalog-book-detail-pending')?.classList.remove('catalog-book-detail-pending');
+    }, 8000);
 });
 </script>
 @include('user.partials.catalog-book-modal-scripts')

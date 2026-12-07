@@ -70,10 +70,15 @@ if (bookViewport) {
 let activeBookId = null;
 let activeIsFav = false;
 let modalPreviousBodyOverflow = null;
+let modalPreviousHtmlOverflow = null;
 let modalPreviousBodyPaddingRight = null;
+let modalHistoryEntryCreated = false;
 
-function openCatalogModal(el) {
+function openCatalogModal(el, options = {}) {
     const d = el.dataset;
+    const isMobileDetailPage = window.matchMedia('(max-width: 767px)').matches;
+    const rotateHintText = document.querySelector('.saas-3d-hint-text');
+    if (rotateHintText) rotateHintText.textContent = 'Drag / Sentuh untuk memutar 360°';
     activeBookId = d.id;
     activeIsFav = d.fav === '1';
 
@@ -182,16 +187,41 @@ function openCatalogModal(el) {
 
     const backdrop = document.getElementById('saasBookModalBackdrop');
     if (!backdrop?.classList.contains('active')) {
+        const isCatalogPage = !!document.querySelector('main.catalog-content-override');
+        const hasDeepLink = new URLSearchParams(window.location.search).has('open_book');
+        if (isCatalogPage && !hasDeepLink && !options.fromHistory) {
+            const currentState = window.history.state;
+            if (!currentState?.__catalogBase) {
+                window.history.replaceState({
+                    __catalogBase: true,
+                    catalogState: currentState && !currentState.__catalogBookDetailId
+                        ? currentState
+                        : { ...window.catalogState },
+                }, '', window.location.href);
+            }
+            window.history.pushState({
+                __catalogBase: true,
+                catalogState: window.history.state?.catalogState || { ...window.catalogState },
+                __catalogBookDetailId: d.id,
+            }, '', window.location.href);
+            modalHistoryEntryCreated = true;
+        } else if (options.fromHistory) {
+            modalHistoryEntryCreated = !!window.history.state?.__catalogBookDetailId;
+        }
         modalPreviousBodyOverflow = document.body.style.overflow;
+        modalPreviousHtmlOverflow = document.documentElement.style.overflow;
         modalPreviousBodyPaddingRight = document.body.style.paddingRight;
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-        if (scrollbarWidth > 0) {
+        if (!isMobileDetailPage && scrollbarWidth > 0) {
             const currentPadding = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
             document.body.style.paddingRight = `${currentPadding + scrollbarWidth}px`;
         }
     }
     backdrop?.classList.add('active');
+    document.querySelector('main.catalog-book-detail-pending')?.classList.remove('catalog-book-detail-pending');
+    document.body.classList.toggle('catalog-book-detail-open', isMobileDetailPage);
     document.body.style.overflow = 'hidden';
+    if (isMobileDetailPage) document.documentElement.style.overflow = 'hidden';
 }
 
 function setReservationSuccess() {
@@ -213,17 +243,27 @@ function setReservationSuccess() {
     if (card) card.dataset.reserved = '1';
 }
 
-function closeCatalogModal() {
+function closeCatalogModal(options = {}) {
+    const currentState = window.history.state;
+    if (!options.fromHistory && modalHistoryEntryCreated && currentState?.__catalogBookDetailId) {
+        window.history.back();
+        return;
+    }
+
     closeReservationDateModal();
     const backdrop = document.getElementById('saasBookModalBackdrop');
     const wasActive = backdrop?.classList.contains('active');
     backdrop?.classList.remove('active');
+    document.body.classList.remove('catalog-book-detail-open');
     if (wasActive) {
         document.body.style.overflow = modalPreviousBodyOverflow ?? '';
+        document.documentElement.style.overflow = modalPreviousHtmlOverflow ?? '';
         document.body.style.paddingRight = modalPreviousBodyPaddingRight ?? '';
         modalPreviousBodyOverflow = null;
+        modalPreviousHtmlOverflow = null;
         modalPreviousBodyPaddingRight = null;
     }
+    modalHistoryEntryCreated = false;
 }
 
 function handleBackdropClick(e) {

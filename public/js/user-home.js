@@ -1,5 +1,12 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    // Keep the mobile detail backdrop outside the clipped home content so its
+    // blur covers the full viewport down to the bottom navigation.
+    const homeBookBackdrop = document.querySelector('.user-book-home-backdrop');
+    if (homeBookBackdrop && homeBookBackdrop.parentElement !== document.body) {
+        document.body.appendChild(homeBookBackdrop);
+    }
+
     /* =====================================================
        POPULAR BOOKS ENTRANCE ANIMATION (STAGGERED LOAD)
     ====================================================== */
@@ -138,6 +145,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const homeButton =
         document.getElementById('userBookHomeButton');
+
+    const mobileBackButton =
+        document.getElementById('userBookMobileBackButton');
 
     const overlay =
         document.getElementById('userBookModalOverlay');
@@ -324,6 +334,13 @@ document.addEventListener('DOMContentLoaded', function () {
                         modalReservationBookId.value = book.dataset.id || '';
                     }
 
+                    if (catalogButton && book.dataset.id) {
+                        const catalogUrl = new URL(catalogButton.href, window.location.origin);
+                        catalogUrl.searchParams.set('search', book.dataset.title || '');
+                        catalogUrl.searchParams.set('open_book', book.dataset.id);
+                        catalogButton.href = catalogUrl.toString();
+                    }
+
                     const modalCatalogBtn = document.getElementById('modalCatalogBtn');
                     if (modalCatalogBtn && book.dataset.title) {
                         modalCatalogBtn.href = '/catalog?search=' + encodeURIComponent(book.dataset.title);
@@ -452,6 +469,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     =============================== */
 
                     modal.classList.add('open');
+                    document.body.classList.toggle('user-home-book-detail-page', window.matchMedia('(max-width: 680px)').matches);
+                    modal.querySelector('.user-book-modal-content')?.scrollTo(0, 0);
 
                     modal.setAttribute(
                         'aria-hidden',
@@ -475,6 +494,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeModal() {
 
         modal.classList.remove('open');
+        document.body.classList.remove('user-home-book-detail-page');
 
         modal.setAttribute(
             'aria-hidden',
@@ -499,6 +519,11 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
     homeButton?.addEventListener(
+        'click',
+        closeModal
+    );
+
+    mobileBackButton?.addEventListener(
         'click',
         closeModal
     );
@@ -714,7 +739,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const cover = book.cover
                 ? `<img src="${escapeHtml(book.cover)}" alt="" loading="lazy">`
                 : '<span class="user-search-cover-fallback">B</span>';
-            return `<a class="user-search-result" href="${escapeHtml(book.url)}" role="option">${cover}<span><strong>${escapeHtml(book.title)}</strong><small>${escapeHtml(book.author)} · ${escapeHtml(book.category)}</small></span></a>`;
+            return `<a class="user-search-result" href="${escapeHtml(book.url)}" role="option">${cover}<span class="user-search-result-info"><strong>${escapeHtml(book.title)}</strong><small>${escapeHtml(book.author)} · ${escapeHtml(book.category)}</small></span></a>`;
         }).join('');
         searchResults.classList.add('is-visible');
     }
@@ -767,6 +792,15 @@ document.addEventListener('DOMContentLoaded', function () {
         const total = cards.length;
         if (total === 0) return;
 
+        // Hero covers stay resident so a fast slide change never exposes an unloaded card.
+        cards.forEach((card) => {
+            const image = card.querySelector('.coverflow-poster img');
+            if (!image) return;
+            image.loading = 'eager';
+            image.decoding = 'async';
+            if (typeof image.decode === 'function') image.decode().catch(() => {});
+        });
+
         let activeIndex = 0;
         let autoplayTimer = null;
         let isHovered = false;
@@ -775,6 +809,11 @@ document.addEventListener('DOMContentLoaded', function () {
         let startX = 0;
         let currentX = 0;
         let dragDistance = 0;
+        let suppressCardClickUntil = 0;
+        let categoryBadgeTimer = null;
+        let mobileCoverflowLocked = false;
+        let mobileCoverflowLockTimer = null;
+        const mobileCoverflowQuery = window.matchMedia('(max-width: 680px)');
         const SWIPE_THRESHOLD = 35;
         const AUTOPLAY_DELAY = 3000;
 
@@ -851,6 +890,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
 
+            // Keep the category badge tied to the latest active slide during rapid navigation.
+            if (categoryBadgeTimer) {
+                clearTimeout(categoryBadgeTimer);
+                categoryBadgeTimer = null;
+            }
+
             // Sinkronisasi teks kotak kategori di atas buku utama yang aktif
             const activeCard = cards[activeIndex];
             if (activeCard && categoryBadgeText) {
@@ -858,16 +903,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (categoryBadgeText.textContent.trim().toUpperCase() !== newCategory) {
                     categoryBadgeText.style.opacity = '0';
                     categoryBadgeText.style.transform = 'translateY(-2px)';
-                    setTimeout(() => {
+                    categoryBadgeTimer = setTimeout(() => {
                         categoryBadgeText.textContent = newCategory;
                         categoryBadgeText.style.opacity = '1';
                         categoryBadgeText.style.transform = 'translateY(0)';
+                        categoryBadgeTimer = null;
                     }, 120);
                 }
             }
         }
 
         function goTo(index) {
+            // Keep rapid mobile taps from retargeting the coverflow transform
+            // before its CSS transition has fully settled.
+            if (mobileCoverflowQuery.matches) {
+                if (mobileCoverflowLocked) return;
+                mobileCoverflowLocked = true;
+                mobileCoverflowLockTimer = setTimeout(() => {
+                    mobileCoverflowLocked = false;
+                    mobileCoverflowLockTimer = null;
+                }, 320);
+            }
+
             activeIndex = ((index % total) + total) % total;
             updateCoverflow();
             resetAutoplay();
@@ -883,7 +940,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function startAutoplay() {
             stopAutoplay();
-            if (total > 1 && !isHovered && !isSearchHovered && isHeroInView) {
+            if (!mobileCoverflowQuery.matches && total > 1 && !isHovered && !isSearchHovered && isHeroInView) {
                 autoplayTimer = setInterval(() => {
                     goNext();
                 }, AUTOPLAY_DELAY);
@@ -902,10 +959,15 @@ document.addEventListener('DOMContentLoaded', function () {
             startAutoplay();
         }
 
+        mobileCoverflowQuery.addEventListener('change', (event) => {
+            if (event.matches) stopAutoplay();
+            else startAutoplay();
+        });
+
         // Card clicks: side card rotates, center card opens modal
         cards.forEach((card, index) => {
             card.addEventListener('click', (e) => {
-                if (Math.abs(dragDistance) > 10) return;
+                if (Math.abs(dragDistance) > 10 || Date.now() < suppressCardClickUntil) return;
 
                 let diff = (index - activeIndex) % total;
                 if (diff > total / 2) diff -= total;
@@ -921,7 +983,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function openCardModal(card) {
             const title = card.dataset.title;
-            const matchingBtn = document.querySelector(`.user-book-open[data-title="${title}"]`);
+            const matchingBtn = card.dataset.bookId
+                ? Array.from(document.querySelectorAll('.user-book-open')).find(button => button.dataset.id === card.dataset.bookId)
+                : Array.from(document.querySelectorAll('.user-book-open')).find(button => button.dataset.title === title);
             if (matchingBtn) {
                 matchingBtn.click();
                 return;
@@ -940,6 +1004,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const modalDescription = document.getElementById('modalBookDescription');
             const cover = document.getElementById('book3dCover');
             const fallback = document.querySelector('.book-cover-fallback');
+            const catalogButton = document.getElementById('userBookCatalogButton');
+
+            if (catalogButton && card.dataset.bookId) {
+                const catalogUrl = new URL(catalogButton.href, window.location.origin);
+                catalogUrl.searchParams.set('search', title || '');
+                catalogUrl.searchParams.set('open_book', card.dataset.bookId);
+                catalogButton.href = catalogUrl.toString();
+            }
 
             if (modalTitle) modalTitle.textContent = card.dataset.title || 'Buku';
             if (modalAuthor) modalAuthor.textContent = 'Penulis ' + (card.dataset.author || '-');
@@ -962,6 +1034,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             modal.classList.add('open');
+            document.body.classList.toggle('user-home-book-detail-page', window.matchMedia('(max-width: 680px)').matches);
+            modal.querySelector('.user-book-modal-content')?.scrollTo(0, 0);
             modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
         }
@@ -970,6 +1044,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const coverflowEl = document.getElementById('heroCoverflow');
         if (coverflowEl) {
             coverflowEl.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) return;
                 isDragging = true;
                 startX = e.clientX;
                 currentX = e.clientX;
@@ -990,8 +1065,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 coverflowEl.classList.remove('is-dragging');
 
                 if (dragDistance < -SWIPE_THRESHOLD) {
+                    suppressCardClickUntil = Date.now() + 450;
                     goNext();
                 } else if (dragDistance > SWIPE_THRESHOLD) {
+                    suppressCardClickUntil = Date.now() + 450;
                     goPrev();
                 }
 
@@ -1080,6 +1157,12 @@ document.addEventListener('DOMContentLoaded', function () {
     ========================================================= */
     function InfiniteBookCarousel(viewport) {
         if (viewport.dataset.carouselInitialized === 'true') return;
+        // Mobile uses the native horizontal touch scroller styled in user-home.css.
+        // Keep the original database rendered cards in the track for natural swipe scrolling.
+        if (window.matchMedia('(max-width: 680px)').matches) {
+            viewport.dataset.carouselInitialized = 'mobile-scroll';
+            return;
+        }
         viewport.dataset.carouselInitialized = 'true';
 
         const track = viewport.querySelector('[data-book-carousel-track]');
@@ -1106,6 +1189,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let autoSlideTimer = null;
         let startX = null;
         let startY = null;
+        const carouselEvents = new AbortController();
 
         // ATURAN 4: LOOP WAJIB MODULUS
         function mod(n, m) {
@@ -1303,18 +1387,18 @@ document.addEventListener('DOMContentLoaded', function () {
         // PERBAIKAN HOVER: Hanya pause autoplay, tanpa reposition, tanpa mengubah index
         viewport.addEventListener('mouseenter', () => {
             isHovered = true;
-        });
+        }, { signal: carouselEvents.signal });
 
         viewport.addEventListener('mouseleave', () => {
             isHovered = false;
-        });
+        }, { signal: carouselEvents.signal });
 
         // Gesture Drag & Touch (Swipe)
         viewport.addEventListener('pointerdown', (e) => {
             if (isAnimating) return;
             startX = e.clientX;
             startY = e.clientY;
-        });
+        }, { signal: carouselEvents.signal });
 
         viewport.addEventListener('pointerup', (e) => {
             if (startX === null) return;
@@ -1326,12 +1410,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 viewport.classList.add('is-fast');
                 moveCarousel(deltaX < 0 ? 1 : -1, true);
             }
-        });
+        }, { signal: carouselEvents.signal });
 
         viewport.addEventListener('pointercancel', () => {
             startX = null;
             startY = null;
-        });
+        }, { signal: carouselEvents.signal });
 
         // Inisialisasi awal
         initCards();
@@ -1342,11 +1426,67 @@ document.addEventListener('DOMContentLoaded', function () {
             viewport.classList.add('is-fast');
             requestAnimationFrame(() => moveCarousel(dir, true));
         };
+
+        // Allow a live switch to mobile scrolling without leaving autoplay or
+        // desktop pointer handlers active. Restore all original cards first.
+        viewport._carouselDestroy = function () {
+            if (autoSlideTimer) clearInterval(autoSlideTimer);
+            carouselEvents.abort();
+            track.replaceChildren(...masterCards);
+            viewport.classList.remove('is-ready', 'is-fast');
+            delete viewport._carouselAdvance;
+            delete viewport._carouselDestroy;
+            delete viewport.dataset.carouselInitialized;
+        };
     }
 
     document.querySelectorAll('[data-book-carousel]').forEach(function(vp) {
         InfiniteBookCarousel(vp);
     });
+
+    // Reinitialize only when crossing the mobile breakpoint. This keeps the
+    // desktop carousel behavior intact while making Inspect/device resize work.
+    const popularMobileQuery = window.matchMedia('(max-width: 680px)');
+    let popularWasMobile = popularMobileQuery.matches;
+    popularMobileQuery.addEventListener('change', function(event) {
+        if (event.matches === popularWasMobile) return;
+        popularWasMobile = event.matches;
+        document.querySelectorAll('[data-book-carousel]').forEach(function(vp) {
+            vp._carouselDestroy?.();
+            delete vp.dataset.carouselInitialized;
+            InfiniteBookCarousel(vp);
+        });
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    });
+
+    // Mobile recommendation dots track and control the native horizontal scroller.
+    const popularViewport = document.querySelector('.user-popular-carousel-wrap .user-book-carousel-viewport');
+    const popularScroller = popularViewport?.querySelector('[data-book-carousel-track]') || popularViewport;
+    const popularDots = Array.from(document.querySelectorAll('.user-popular-pagination button'));
+    if (popularScroller && popularDots.length) {
+        const syncPopularDots = () => {
+            if (!popularMobileQuery.matches) return;
+            const maxScroll = Math.max(0, popularScroller.scrollWidth - popularScroller.clientWidth);
+            const progress = maxScroll ? popularScroller.scrollLeft / maxScroll : 0;
+            const activeIndex = Math.round(progress * (popularDots.length - 1));
+            popularDots.forEach((dot, index) => {
+                dot.classList.toggle('is-active', index === activeIndex);
+                dot.setAttribute('aria-current', index === activeIndex ? 'true' : 'false');
+            });
+        };
+
+        popularDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                if (!popularMobileQuery.matches) return;
+                const maxScroll = Math.max(0, popularScroller.scrollWidth - popularScroller.clientWidth);
+                const fraction = popularDots.length > 1 ? index / (popularDots.length - 1) : 0;
+                popularScroller.scrollTo({ left: maxScroll * fraction, behavior: 'smooth' });
+            });
+        });
+        popularScroller.addEventListener('scroll', syncPopularDots, { passive: true });
+        window.addEventListener('resize', syncPopularDots, { passive: true });
+        syncPopularDots();
+    }
 
     /* =====================================================
        POPULAR CAROUSEL EXTERNAL NAV BUTTONS

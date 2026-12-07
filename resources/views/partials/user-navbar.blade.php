@@ -46,7 +46,8 @@
         <div class="eg-user-area">
             {{-- 1. NOTIFIKASI DI KIRI AVATAR PROFILE (MODERN SAAS 2026) --}}
             <div class="eg-notif-dropdown" id="egNotifDropdown">
-                <button type="button" class="eg-notif-btn" id="egNotifBtn" onclick="toggleEgNotifDropdown(event)"
+                <button type="button" class="eg-notif-btn" id="egNotifBtn"
+                    onclick="handleEgNotifClick(event)"
                     aria-label="Notifikasi" aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -162,49 +163,9 @@
                             </a>
                         </li>
 
-                        {{-- 3. Reservasi Saya --}}
-                        <li>
-                            <a href="{{ route('user.reservations') }}" class="eg-drop-menu-item">
-                                <div class="eg-drop-menu-item-left">
-                                    <div class="eg-drop-menu-icon">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <rect x="3" y="4" width="18" height="18" rx="2"
-                                                ry="2"></rect>
-                                            <line x1="16" y1="2" x2="16" y2="6">
-                                            </line>
-                                            <line x1="8" y1="2" x2="8" y2="6">
-                                            </line>
-                                            <line x1="3" y1="10" x2="21" y2="10">
-                                            </line>
-                                        </svg>
-                                    </div>
-                                    <span>Reservasi Saya</span>
-                                </div>
-                                <span class="eg-drop-menu-chevron">›</span>
-                            </a>
-                        </li>
+<div class="eg-drop-divider eg-drop-menu-divider"></div>
 
-                        {{-- 4. Riwayat Aktivitas --}}
-                        <li>
-                            <a href="{{ route('user.history') }}" class="eg-drop-menu-item">
-                                <div class="eg-drop-menu-item-left">
-                                    <div class="eg-drop-menu-icon">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <polyline points="1 4 1 10 7 10"></polyline>
-                                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                                        </svg>
-                                    </div>
-                                    <span>Riwayat Aktivitas</span>
-                                </div>
-                                <span class="eg-drop-menu-chevron">›</span>
-                            </a>
-                        </li>
-
-                        <div class="eg-drop-divider"></div>
-
-                        {{-- 5. Log Out --}}
+                        {{-- Log Out --}}
                         <li>
                             <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
                                 @csrf
@@ -271,6 +232,15 @@
         document.getElementById('egProfileDropdown')?.classList.remove('open');
         const notifDropdown = document.getElementById('egNotifDropdown');
         notifDropdown?.classList.toggle('open');
+    }
+
+    function handleEgNotifClick(e) {
+        if (window.matchMedia('(max-width: 680px)').matches) {
+            window.location.assign(@json(route('user.notifications')));
+            return;
+        }
+
+        toggleEgNotifDropdown(e);
     }
 
     // Close Dropdowns on Outside Click

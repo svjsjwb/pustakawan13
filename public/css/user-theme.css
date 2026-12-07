@@ -89,14 +89,14 @@ body {
 }
 
 .eg-navbar-inner {
-    max-width: 1400px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 0 24px;
-    height: 74px;
+    padding: 0 clamp(16px, 1.8vw, 22px);
+    height: clamp(60px, 4.2vw, 68px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 16px;
 }
 
 .eg-brand {
@@ -109,8 +109,8 @@ body {
 }
 
 .eg-brand-badge {
-    width: 55px;
-    height: 55px;
+    width: 48px;
+    height: 48px;
     border-radius: 15px;
     background: #116862;
     padding: 3px;
@@ -134,7 +134,7 @@ body {
 }
 
 .eg-brand-text .title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     letter-spacing: -0.01em;
@@ -144,7 +144,7 @@ body {
 }
 
 .eg-brand-text .sub {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     color: var(--primary);
     letter-spacing: 0.05em;
@@ -165,8 +165,8 @@ body {
     position: relative;
     display: inline-flex;
     align-items: center;
-    padding: 10px 18px;
-    font-size: 14.5px;
+    padding: 8px 14px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--text-muted);
     text-decoration: none;
@@ -1455,12 +1455,15 @@ body {
 
 #ulToastContainer {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
+    bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    right: max(20px, env(safe-area-inset-right, 0px));
     z-index: 3000;
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: 10px;
+    max-width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    box-sizing: border-box;
     pointer-events: none;
 }
 
@@ -1468,6 +1471,9 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
+    width: fit-content;
+    min-width: 0;
+    max-width: min(420px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     padding: 12px 20px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -1479,6 +1485,10 @@ body {
     pointer-events: auto;
     animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     transition: all 0.25s ease;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
 }
 
 @keyframes toastSlideIn {
@@ -1496,7 +1506,16 @@ body {
 .ul-toast svg {
     width: 18px;
     height: 18px;
-    flex-shrink: 0;
+    flex: 0 0 18px;
+}
+
+.ul-toast > span {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
 }
 
 .ul-toast-success svg {

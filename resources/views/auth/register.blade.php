@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Daftar | Perpustakaan Tiga Serangkai</title>
     <meta name="color-scheme" content="dark light">
     <link rel="preload" as="image" href="{{ asset('images/bg-ts.jpeg') }}" fetchpriority="high">
@@ -50,6 +50,7 @@
             width: 100%;
             height: 100%;
             min-height: 100vh;
+            min-height: 100dvh;
             height: 100vh;
             height: 100dvh;
             overflow: hidden !important;
@@ -63,6 +64,29 @@
                      max(20px, env(safe-area-inset-left));
         }
 
+        /* Keep Register's composition while making the desktop container more compact. */
+        .login-container {
+            width: min(1040px, 92vw);
+            max-width: 1040px;
+            min-height: 520px;
+        }
+        @media (min-width: 1101px) {
+            .login-container { grid-template-columns: minmax(0, 1fr) minmax(390px, 405px); }
+        }
+        .login-panel { padding: clamp(30px, 2.8vw, 34px) clamp(28px, 2.5vw, 30px); }
+        .login-logo { width: 104px; height: 104px; margin-bottom: 18px; }
+        .login-header h2 { font-size: 28px; }
+        .login-header { margin-bottom: 18px; }
+        .form-group { margin-bottom: 11px; }
+        .login-card { max-width: 350px; }
+
+        @media (max-width: 1100px) {
+            html, body { height: auto !important; min-height: 100%; overflow-x: hidden !important; overflow-y: auto !important; }
+            .login-page { height: auto !important; min-height: 100dvh !important; overflow: visible !important; }
+            .login-container { width: min(88vw, 430px); max-width: 430px; min-height: auto; }
+            .login-panel { padding: clamp(18px, 2.5vw, 24px); }
+        }
+
         /* Responsive: medium-short screen (laptops ~768px height) */
         @media (max-height: 780px) {
             .login-page {
@@ -73,24 +97,24 @@
                 overflow-y: auto !important;
             }
             .login-container {
-                min-height: 540px !important;
+                min-height: 500px !important;
             }
             .login-intro {
-                padding: 32px 36px !important;
+                padding: 30px 34px !important;
             }
             .login-logo {
-                width: 85px !important;
-                height: 85px !important;
-                margin-bottom: 14px !important;
+                width: 80px !important;
+                height: 80px !important;
+                margin-bottom: 13px !important;
             }
             .login-panel {
-                padding: 26px 28px !important;
+                padding: 24px 26px !important;
             }
             .login-header h2 {
-                font-size: 26px !important;
+                font-size: 24px !important;
             }
             .form-group {
-                margin-bottom: 10px !important;
+                margin-bottom: 9px !important;
             }
         }
 
@@ -104,21 +128,21 @@
                 overflow-y: auto !important;
             }
             .login-container {
-                min-height: 480px !important;
+                min-height: 450px !important;
             }
             .login-intro {
                 padding: 22px 28px !important;
             }
             .login-logo {
-                width: 70px !important;
-                height: 70px !important;
-                margin-bottom: 10px !important;
+                width: 66px !important;
+                height: 66px !important;
+                margin-bottom: 8px !important;
             }
             .login-panel {
-                padding: 18px 22px !important;
+                padding: 17px 20px !important;
             }
             .login-header h2 {
-                font-size: 22px !important;
+                font-size: 21px !important;
             }
             .form-group {
                 margin-bottom: 8px !important;
@@ -127,19 +151,37 @@
 
         /* Responsive: tablet */
         @media (max-width: 900px) {
-            .login-page { height: 100vh !important; height: 100dvh !important; overflow: hidden !important; }
-            .login-container { grid-template-columns: 1fr !important; max-width: 430px !important; }
+            html, body { height: auto !important; min-height: 100%; overflow-x: hidden !important; overflow-y: auto !important; }
+            .login-page { height: auto !important; min-height: 100dvh !important; overflow: visible !important; padding: clamp(12px, 3.5vw, 24px) !important; }
+            .login-container { grid-template-columns: 1fr !important; width: 88vw !important; width: min(88vw, 430px) !important; max-width: 430px !important; min-height: auto !important; height: auto !important; transform: none !important; }
             .login-intro { display: none !important; }
-            .login-panel { padding: 24px 20px !important; border-left: none !important; }
+            .login-panel { padding: 15px !important; padding: clamp(13px, 3.3vw, 20px) !important; border-left: none !important; }
         }
 
         /* Responsive: mobile */
         @media (max-width: 480px) {
-            .login-page { height: 100vh !important; height: 100dvh !important; overflow: hidden !important; padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important; }
-            .login-container { border-radius: 18px !important; }
-            .login-panel { padding: 18px 16px !important; }
-            .login-header h2 { font-size: 22px !important; }
-            .form-group { margin-bottom: 7px !important; }
+            .login-page { height: auto !important; min-height: 100dvh !important; overflow: visible !important; padding: max(12px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important; }
+            .login-container {
+                width: 86vw !important;
+                width: min(86vw, 390px) !important;
+                max-width: 390px !important;
+                min-height: auto !important;
+                height: auto !important;
+                border-radius: 18px !important;
+                transform: none !important;
+            }
+            .login-panel { padding: 13px !important; padding: clamp(11px, 3.2vw, 15px) !important; }
+            .login-header h2 { font-size: 21px !important; }
+            .login-header { margin-bottom: 16px !important; }
+            .form-group { margin-bottom: 6px !important; }
+            .login-form input,
+            .login-form select,
+            .login-form textarea { font-size: 16px !important; }
+            .division-select-trigger {
+                font-family: inherit;
+                font-size: 16px;
+                font-weight: 400;
+            }
         }
 
         /* ============================================================
@@ -404,7 +446,7 @@
                     {{-- GOOGLE --}}
                     <a href="/auth/google" class="google-button">
                         <span class="google-icon">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
                                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>

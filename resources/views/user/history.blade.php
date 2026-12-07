@@ -347,26 +347,28 @@
     .eg-history-filter-controls .pd-trigger { justify-content: flex-start; }
 }
 </style>
+<link rel="stylesheet" href="{{ asset('css/user-history-mobile.css') }}?v={{ file_exists(public_path('css/user-history-mobile.css')) ? filemtime(public_path('css/user-history-mobile.css')) : '1.0' }}">
 @endpush
 
 @section('content')
 
-<section class="user-page-hero">
+<section class="user-page-hero history-hero">
     <div class="user-page-hero-pattern"></div>
     <div class="user-page-hero-copy">
-        <h1>Riwayat Peminjaman Buku</h1>
+        <span class="history-mobile-kicker">Riwayat Aktivitas</span>
+        <h1><span class="history-desktop-title">Riwayat Peminjaman Buku</span><span class="history-mobile-title">Riwayat Peminjaman &amp; Reservasi</span></h1>
         <p>Pantau seluruh aktivitas peminjaman dan reservasi buku Anda, mulai dari transaksi aktif, menunggu persetujuan, hingga riwayat yang telah selesai.</p>
     </div>
     <div class="user-page-hero-stats" aria-label="Ringkasan riwayat peminjaman">
-        <div><span>Total Dipinjam</span><strong>{{ $stats['total_borrowed'] }}</strong><small>seluruh transaksi</small></div>
-        <div><span>Total Reservasi</span><strong>{{ $stats['total_reservations'] }}</strong><small>seluruh reservasi</small></div>
-        <div><span>Sedang Dipinjam</span><strong>{{ $stats['active_borrowed'] }}</strong><small>buku aktif</small></div>
-        <div><span>Selesai</span><strong>{{ $stats['returned_borrowed'] }}</strong><small>sudah dikembalikan</small></div>
+        <div><span class="history-desktop-stat-label">Total Dipinjam</span><span class="history-mobile-stat-label">Total Pinjam</span><strong>{{ $stats['total_borrowed'] }}</strong><small>seluruh transaksi</small></div>
+        <div><span class="history-desktop-stat-label">Total Reservasi</span><span class="history-mobile-stat-label">Reservasi</span><strong>{{ $stats['total_reservations'] }}</strong><small>seluruh reservasi</small></div>
+        <div><span class="history-desktop-stat-label">Sedang Dipinjam</span><span class="history-mobile-stat-label">Aktif</span><strong>{{ $stats['active_borrowed'] }}</strong><small>buku aktif</small></div>
+        <div><span class="history-desktop-stat-label">Selesai</span><span class="history-mobile-stat-label">Selesai</span><strong>{{ $stats['returned_borrowed'] }}</strong><small>sudah dikembalikan</small></div>
     </div>
 </section>
 
 {{-- Filter Bar --}}
-<form method="GET" action="{{ route('user.history') }}" class="eg-filter-bar" id="historyFilterForm">
+<form method="GET" action="{{ route('user.history') }}" class="eg-filter-bar history-filter-bar" id="historyFilterForm">
     <div class="eg-search-input-wrapper">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
@@ -390,7 +392,64 @@
             ];
             $activeActivity = request('activity', 'all');
             $activeActivity = isset($activityLabels[$activeActivity]) ? $activeActivity : 'all';
+            $historyStatuses = [
+                ['label' => 'Menunggu', 'activities' => ['borrowing', 'reservation']],
+                ['label' => 'Sedang Dipinjam', 'activities' => ['borrowing']],
+                ['label' => 'Selesai', 'activities' => ['borrowing']],
+                ['label' => 'Disetujui', 'activities' => ['reservation']],
+                ['label' => 'Ditolak', 'activities' => ['reservation']],
+                ['label' => 'Dibatalkan', 'activities' => ['reservation']],
+            ];
+            $historyStatusColorClasses = [
+                'Menunggu' => 'history-status-amber',
+                'Sedang Dipinjam' => 'history-status-teal',
+                'Disetujui' => 'history-status-green',
+                'Selesai' => 'history-status-blue',
+                'Ditolak' => 'history-status-red',
+                'Dibatalkan' => 'history-status-red',
+            ];
+            $activeHistoryStatus = request('status', '');
+            if (!collect($historyStatuses)->pluck('label')->contains($activeHistoryStatus)) {
+                $activeHistoryStatus = '';
+            }
         @endphp
+        <span class="history-mobile-filter-label">Jenis Transaksi</span>
+        <div class="history-mobile-segment" role="group" aria-label="Jenis transaksi">
+            @foreach($activityLabels as $activityValue => $activityLabel)
+                <button type="button" class="{{ $activeActivity === $activityValue ? 'is-active' : '' }}" data-history-activity="{{ $activityValue }}" aria-pressed="{{ $activeActivity === $activityValue ? 'true' : 'false' }}">
+                    {{ $activityValue === 'all' ? 'Semua' : $activityLabel }}
+                </button>
+            @endforeach
+        </div>
+
+        <label class="history-mobile-filter-label" for="historyStatusTrigger">Status Riwayat</label>
+        <div class="pd-select-wrapper history-mobile-status-select history-status-dropdown" data-filter="status">
+            <button type="button" id="historyStatusTrigger" class="pd-trigger history-status-trigger {{ $activeHistoryStatus !== '' ? 'has-value' : '' }}" aria-haspopup="listbox" aria-expanded="false">
+                <span class="pd-trigger-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <span class="pd-trigger-label">{{ $activeHistoryStatus ?: 'Semua Status' }}</span>
+                <span class="pd-trigger-arrow">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+            </button>
+            <input type="hidden" name="status" id="historyStatusFilter" value="{{ $activeHistoryStatus }}">
+            <div class="pd-panel pd-scrollable" role="listbox" aria-label="Filter status riwayat">
+                <div class="pd-item history-status-option {{ $activeHistoryStatus === '' ? 'is-selected' : '' }}" role="option" data-value="" data-label="Semua Status">
+                    <span class="pd-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="pd-item-label">Semua Status</span>
+                    <span class="pd-item-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                </div>
+                @foreach($historyStatuses as $statusOption)
+                    <div class="pd-item history-status-option {{ $historyStatusColorClasses[$statusOption['label']] ?? '' }} {{ $activeHistoryStatus === $statusOption['label'] ? 'is-selected' : '' }}" role="option" data-value="{{ $statusOption['label'] }}" data-label="{{ $statusOption['label'] }}" data-activities="{{ implode(' ', $statusOption['activities']) }}">
+                        <span class="pd-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                        <span class="pd-item-label">{{ $statusOption['label'] }}</span>
+                        <span class="pd-item-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
             <div class="pd-select-wrapper history-filter-dropdown" data-filter="activity">
                 <button type="button" class="pd-trigger history-activity-trigger activity-selected activity-{{ $activeActivity }}" aria-haspopup="listbox" aria-expanded="false">
                     <span class="pd-trigger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="10" cy="19" r="1"/></svg></span>
@@ -420,10 +479,10 @@
 </form>
 
 {{-- Semua Riwayat: Gabungan Peminjaman + Reservasi --}}
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0 6px;">
+<div class="history-list-heading" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0 6px;">
     <div>
         <span style="font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--primary); text-transform: uppercase;">Semua Aktivitas</span>
-        <h2 style="margin: 4px 0 0; font-size: 20px; color: var(--text);">Semua Riwayat</h2>
+        <h2 style="margin: 4px 0 0; font-size: 20px; color: var(--text);"><span class="history-desktop-list-title">Semua Riwayat</span><span class="history-mobile-list-title">Daftar Riwayat</span></h2>
     </div>
     @if($activities->isNotEmpty())
         <span id="historyActivityCount" style="font-size: 13px; color: var(--text-muted);">{{ $activities->count() }} aktivitas</span>
@@ -431,13 +490,12 @@
 </div>
 
 @if(!$member || $activities->isEmpty())
-    <div class="eg-empty-state">
+    <div class="eg-empty-state history-page-empty-state">
         <div class="eg-empty-icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <path d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
-                <line x1="8" y1="13" x2="16" y2="13"></line>
-                <line x1="8" y1="17" x2="16" y2="17"></line>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l4 2"></path>
             </svg>
         </div>
         <h3 class="eg-empty-title">{{ request('search') || (request('activity') && request('activity') !== 'all') ? 'Tidak ada aktivitas ditemukan' : 'Belum ada riwayat' }}</h3>
@@ -464,20 +522,21 @@
             <tbody>
                 @foreach($activities as $item)
                 @php $book = $item->book; @endphp
-                <tr data-activity="{{ $item->type === 'reservation' ? 'reservation' : ($item->badge_class === 'status-selesai' ? 'return' : 'borrowing') }}" data-activity-date="{{ $item->date?->format('Y-m-d') }}">
+                <tr data-activity="{{ $item->type === 'reservation' ? 'reservation' : ($item->badge_class === 'status-selesai' ? 'return' : 'borrowing') }}" data-activity-date="{{ $item->date?->format('Y-m-d') }}" data-status="{{ $item->status_label }}">
                     {{-- Cover & Judul --}}
-                    <td>
+                    <td class="history-book-cell">
                         <div style="display: flex; align-items: center; gap: 14px;">
                             @if($book?->cover)
                                 <img src="{{ asset('storage/' . $book->cover) }}"
                                      alt="{{ $book->title }}"
+                                     class="history-book-cover"
                                      style="width: 46px; height: 62px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 10px rgba(18,63,61,0.15); flex-shrink: 0;">
                             @else
-                                <div style="width: 46px; height: 62px; border-radius: 8px; background: linear-gradient(145deg, #278482, #124f4e); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <div class="history-book-cover-placeholder" style="width: 46px; height: 62px; border-radius: 8px; background: linear-gradient(145deg, #278482, #124f4e); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                     {{ strtoupper(substr($book?->title ?? 'B', 0, 1)) }}
                                 </div>
                             @endif
-                            <div>
+                            <div class="history-book-details">
                                 <h4 style="font-size: 14.5px; font-weight: 700; color: var(--text); margin: 0 0 3px; line-height: 1.3;">
                                     {{ $book?->title ?? 'Judul Tidak Tersedia' }}
                                 </h4>
@@ -493,13 +552,14 @@
                         </div>
                     </td>
                     {{-- Tanggal --}}
-                    <td>
-                        <div style="font-weight: 600; color: var(--text);">{{ $item->date_label }}</div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">{{ $item->extra }}</div>
+                    <td class="history-date-cell">
+                        <span class="history-date-caption">{{ $item->type === 'reservation' ? 'Tanggal Pengajuan' : 'Tanggal Mulai' }}</span>
+                        <div class="history-date-value" style="font-weight: 600; color: var(--text);">{{ $item->date_label }}</div>
+                        <div class="history-date-extra" style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">{{ $item->extra }}</div>
                     </td>
 
                     {{-- Jenis Aktivitas --}}
-                    <td style="text-align: center;">
+                    <td class="history-type-cell" style="text-align: center;">
                         @if($item->type === 'borrowing')
                             <span class="history-type-pill history-type-pill-borrowing">Peminjaman</span>
                         @else
@@ -508,7 +568,7 @@
                     </td>
 
                     {{-- Status --}}
-                    <td style="text-align: right;">
+                    <td class="history-status-cell" style="text-align: right;">
                         <span class="status-badge {{ $item->badge_class }}">{{ $item->status_label }}</span>
                     </td>
                 </tr>
@@ -537,6 +597,7 @@
     var rangeInput = null;
     var rangePicker = null;
     var historySearchInput = document.querySelector('#historyFilterForm [name="search"]');
+    var historyActivityFilter = document.querySelector('#historyFilterForm [name="activity"]');
     var historyResetLink = document.getElementById('historyResetFilter');
     var historyPagination = document.getElementById('historyPagination');
     var pageSize = 10;
@@ -547,7 +608,8 @@
         if (!form || !historyResetLink) return;
         var search = form.querySelector('[name="search"]')?.dataset.appliedValue?.trim() || '';
         var activity = form.querySelector('[name="activity"]')?.value || 'all';
-        historyResetLink.hidden = !search && activity === 'all';
+        var status = window.matchMedia('(max-width: 680px)').matches ? (form.querySelector('[name="status"]')?.value || '') : '';
+        historyResetLink.hidden = !search && activity === 'all' && !status;
     }
 
     historyPagination?.addEventListener('click', function(event) {
@@ -560,6 +622,55 @@
     historySearchInput?.addEventListener('keydown', function(event) {
         if (event.key === 'Enter') event.preventDefault();
     });
+    historySearchInput?.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' && window.matchMedia('(max-width: 680px)').matches) {
+            event.preventDefault();
+            document.getElementById('historyFilterForm')?.submit();
+        }
+    });
+
+    document.querySelectorAll('[data-history-activity]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            var option = document.querySelector('.history-activity-option[data-value="' + button.dataset.historyActivity + '"]');
+            if (!option) return;
+            option.click();
+            document.querySelectorAll('[data-history-activity]').forEach(function(otherButton) {
+                var isActive = otherButton === button;
+                otherButton.classList.toggle('is-active', isActive);
+                otherButton.setAttribute('aria-pressed', String(isActive));
+            });
+        });
+    });
+
+    var historyStatusFilter = document.getElementById('historyStatusFilter');
+    var historyStatusOptions = document.querySelectorAll('.history-status-option[data-value]');
+    var historyStatusTrigger = document.getElementById('historyStatusTrigger');
+
+    function updateHistoryStatusOptions() {
+        if (!historyStatusFilter) return;
+        var activity = historyActivityFilter?.value || 'all';
+        var selectedOption = null;
+
+        historyStatusOptions.forEach(function(option) {
+            var availableActivities = (option.dataset.activities || '').split(/\s+/);
+            var visible = !option.dataset.value || activity === 'all' || availableActivities.includes(activity);
+            option.hidden = !visible;
+            option.style.display = visible ? '' : 'none';
+            if (visible && option.dataset.value === historyStatusFilter.value) selectedOption = option;
+        });
+
+        if (historyStatusFilter.value && !selectedOption) historyStatusFilter.value = '';
+        historyStatusOptions.forEach(function(option) {
+            option.classList.toggle('is-selected', option.dataset.value === historyStatusFilter.value);
+        });
+
+        var selectedLabel = selectedOption && historyStatusFilter.value
+            ? selectedOption.dataset.label
+            : 'Semua Status';
+        var triggerLabel = historyStatusTrigger?.querySelector('.pd-trigger-label');
+        if (triggerLabel) triggerLabel.textContent = selectedLabel;
+        historyStatusTrigger?.classList.toggle('has-value', Boolean(historyStatusFilter.value));
+    }
 
     function toLocalISO(date) {
         var year = date.getFullYear();
@@ -725,8 +836,23 @@
         var panel = wrapper.querySelector('.pd-panel');
         if (panel) {
             panel.classList.remove('align-right');
+            panel.style.maxHeight = '';
             var rect = panel.getBoundingClientRect();
             if (rect.right > window.innerWidth - 16) panel.classList.add('align-right');
+            if (wrapper.classList.contains('history-status-dropdown') && window.matchMedia('(max-width: 680px)').matches) {
+                var triggerRect = trigger.getBoundingClientRect();
+                var nav = document.querySelector('.user-mobile-bottom-nav');
+                var lowerBoundary = nav ? nav.getBoundingClientRect().top - 12 : window.innerHeight - 12;
+                var spaceBelow = lowerBoundary - triggerRect.bottom - 8;
+                var minimumPanelSpace = 96;
+                if (spaceBelow < minimumPanelSpace && document.documentElement.scrollHeight > window.innerHeight) {
+                    window.scrollBy(0, minimumPanelSpace - spaceBelow);
+                    triggerRect = trigger.getBoundingClientRect();
+                    lowerBoundary = nav ? nav.getBoundingClientRect().top - 12 : window.innerHeight - 12;
+                    spaceBelow = lowerBoundary - triggerRect.bottom - 8;
+                }
+                panel.style.maxHeight = Math.max(80, Math.min(320, spaceBelow - 16)) + 'px';
+            }
         }
     }
     pdBackdrop.addEventListener('click', closeAll);
@@ -740,7 +866,7 @@
         if (!trigger) return;
         if (filterType) {
             var currentValue = wrapper.querySelector('input[type="hidden"]')?.value || 'all';
-            trigger.classList.toggle('has-value', currentValue !== 'all');
+            trigger.classList.toggle('has-value', currentValue !== 'all' && currentValue !== '');
             if (filterType === 'activity') {
                 trigger.classList.add('activity-selected');
                 ['all', 'borrowing', 'reservation', 'return', 'extension'].forEach(function(activity) {
@@ -763,13 +889,14 @@
                     if (hiddenInput) hiddenInput.value = value;
                     if (triggerLabel) triggerLabel.textContent = item.dataset.label;
                     items.forEach(function(option) { option.classList.toggle('is-selected', option === item); });
-                    trigger.classList.toggle('has-value', value !== 'all');
+                    trigger.classList.toggle('has-value', value !== 'all' && value !== '');
                     if (filterType === 'activity') {
                         trigger.classList.add('activity-selected');
                         ['all', 'borrowing', 'reservation', 'return', 'extension'].forEach(function(activity) {
                             trigger.classList.remove('activity-' + activity);
                         });
                         trigger.classList.add('activity-' + value);
+                        updateHistoryStatusOptions();
                     }
                     closeAll();
 
@@ -794,10 +921,22 @@
         if (!form || !table) return;
 
         var activity = form.querySelector('[name="activity"]')?.value || 'all';
+        var status = window.matchMedia('(max-width: 680px)').matches ? (historyStatusFilter?.value || '') : '';
         var rows = Array.from(table.querySelectorAll('tbody tr'));
+        var matchingStatusLabels = {
+            'Menunggu': ['Menunggu', 'Menunggu Persetujuan'],
+            'Sedang Dipinjam': ['Dipinjam', 'Terlambat'],
+            'Selesai': ['Selesai'],
+            'Disetujui': ['Disetujui'],
+            'Ditolak': ['Ditolak'],
+            'Dibatalkan': ['Dibatalkan']
+        };
         var matchingRows = rows.filter(function(row) {
             var rowActivity = row.dataset.activity || '';
-            return activity === 'all' || rowActivity === activity;
+            var matchesActivity = activity === 'all' || rowActivity === activity || (activity === 'borrowing' && rowActivity === 'return');
+            var statusLabels = matchingStatusLabels[status] || [status];
+            var matchesStatus = !status || statusLabels.includes(row.dataset.status);
+            return matchesActivity && matchesStatus;
         });
         var pageCount = Math.ceil(matchingRows.length / pageSize);
         currentPage = Math.min(currentPage, Math.max(pageCount, 1));
@@ -860,6 +999,7 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.pd-select-wrapper').forEach(initWrapper);
+        updateHistoryStatusOptions();
         syncHistoryResetLink();
         applyHistoryFilters();
     });

@@ -442,8 +442,47 @@
 
 /* ---- RESPONSIVE ---- */
 @media (max-width: 480px) {
+    .shopee-popup-overlay {
+        padding: 12px;
+    }
+
     .shopee-popup-wrapper {
-        max-width: 100%;
+        width: min(100%, 300px);
+        max-width: 300px;
+        max-height: calc(100dvh - 24px);
+    }
+
+    .shopee-popup-card {
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .shopee-popup-header {
+        padding: 14px 16px 32px;
+    }
+
+    .shopee-header-brand {
+        gap: 12px;
+        padding-right: 4px;
+    }
+
+    .shopee-megaphone-wrap {
+        width: 48px;
+        height: 48px;
+    }
+
+    .shopee-megaphone-wrap svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .shopee-header-divider {
+        height: 40px;
+    }
+
+    .shopee-header-text {
+        gap: 3px;
     }
 
     .shopee-popup-close {
@@ -454,32 +493,69 @@
     }
 
     .shopee-header-title {
-        font-size: 19px;
+        font-size: 17px;
     }
 
-    .shopee-megaphone-wrap {
-        width: 56px;
-        height: 56px;
+    .shopee-header-subtitle {
+        font-size: 11px;
     }
 
-    .shopee-megaphone-wrap svg {
-        width: 48px;
-        height: 48px;
+    .shopee-header-wave {
+        height: 32px;
+    }
+
+    .shopee-popup-body {
+        padding: 12px 14px 14px;
+    }
+
+    .shopee-desc-card {
+        min-height: 76px;
+        gap: 8px;
+        padding: 10px 8px 10px 11px;
+        border-radius: 16px;
+    }
+
+    .shopee-quote-mark {
+        margin-bottom: 1px;
+        font-size: 28px;
+    }
+
+    .shopee-desc-box {
+        max-height: 120px;
+        font-size: 12.5px;
+        line-height: 1.5;
     }
 
     .shopee-book-illo {
-        width: 86px;
-        height: 90px;
+        width: 78px;
+        height: 82px;
     }
 
     .shopee-book-svg {
-        width: 80px;
-        height: 85px;
+        width: 74px;
+        height: 78px;
+    }
+
+    .shopee-book-blob {
+        width: 72px;
+        height: 72px;
+    }
+
+    .shopee-carousel-nav {
+        gap: 6px;
+        margin-top: 10px;
     }
 
     .shopee-btn-submit {
-        font-size: 15px;
-        padding: 13px 20px;
+        margin-top: 12px;
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .shopee-popup-footer {
+        gap: 7px;
+        margin-top: 8px;
+        font-size: 10.5px;
     }
 }
 

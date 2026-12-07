@@ -1156,6 +1156,17 @@ body {
         font-size: 26px;
     }
 
+    .google-icon {
+        flex: 0 0 24px;
+    }
+
+    .google-icon svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+    }
+
 }
 
 

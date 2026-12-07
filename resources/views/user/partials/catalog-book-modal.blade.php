@@ -1,5 +1,11 @@
 <div class="saas-modal-backdrop" id="saasBookModalBackdrop" onclick="handleBackdropClick(event)">
     <div class="saas-modal-dialog" id="saasBookModalDialog" role="dialog" aria-modal="true">
+        <div class="saas-modal-mobile-toolbar">
+            <button type="button" onclick="closeCatalogModal()" aria-label="Kembali ke katalog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>Kembali</span>
+            </button>
+        </div>
         {{-- Favorite action; modal closes through Kembali, overlay, or Escape. --}}
         <button type="button" class="saas-btn-favorite-modal saas-modal-favorite-top" id="modalFavBtn" onclick="toggleModalFavorite()" title="Tambah / Hapus Favorit" aria-label="Tambah / Hapus Favorit">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -10,8 +16,9 @@
         <div class="saas-modal-layout">
             {{-- SISI KIRI: BUKU 3D SOLID 6 SISI 360° DRAG MOUSE --}}
             <div class="saas-modal-3d-stage">
-                <div class="saas-3d-hint">
-                    <span>🔄</span> Drag mouse untuk memutar 360°
+                <div class="saas-3d-hint" style="display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;flex-wrap:nowrap!important;gap:6px;width:max-content;min-width:min(280px,100%);max-width:100%;box-sizing:border-box">
+                    <span class="saas-3d-hint-icon" aria-hidden="true" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 13px!important;width:13px;height:13px;line-height:0"><svg class="saas-rotate-hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3L3 11"/><path d="M3 4v7h7"/><path d="M4 13a8 8 0 0 0 14.9 3L21 13"/><path d="M21 20v-7h-7"/></svg></span>
+                    <span class="saas-3d-hint-text" style="display:inline-block!important;white-space:nowrap!important;line-height:1.2">Drag mouse untuk memutar 360°</span>
                 </div>
 
                 {{-- 3D Book Viewport --}}

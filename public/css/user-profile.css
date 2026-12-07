@@ -10,7 +10,7 @@
    ========================================================= */
 
 .uprof-container {
-    max-width: 1400px;
+    max-width: 1280px;
     margin: 0 auto;
     padding-top: 10px;
 }
@@ -18,8 +18,8 @@
 .uprof-layout,
 .uprof-layout-2col {
     display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 28px;
+    grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
+    gap: 24px;
     align-items: start;
     width: 100%;
 }
@@ -34,7 +34,7 @@
 .uprof-avatar-card {
     background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
     border-radius: 20px;
-    padding: 32px 24px;
+    padding: 28px 22px;
     text-align: center;
     color: #fff;
     box-shadow: 0 16px 40px rgba(15, 118, 110, 0.25);
@@ -42,15 +42,15 @@
 }
 
 .uprof-avatar-circle {
-    width: 86px;
-    height: 86px;
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.15);
     border: 3px solid rgba(153, 246, 228, 0.4);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
+    font-size: 28px;
     font-weight: 800;
     font-family: 'Poppins', sans-serif;
     color: #fff;
@@ -1546,4 +1546,638 @@ select.uprof-select {
 .uprof-eye-btn svg {
     width: 18px;
     height: 18px;
+}
+
+.uprof-mobile-header,
+.uprof-security-mobile-stats,
+.uprof-pref-save-mobile,
+.uprof-mobile-logout-form,
+.uprof-security-mobile-check {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    body.user-profile-page .app > .eg-navbar {
+        display: none !important;
+    }
+
+    body.user-profile-page .app > .uprof-mobile-header {
+        position: fixed;
+        z-index: 1201;
+        top: 0;
+        right: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        align-items: center;
+        height: calc(var(--user-mobile-header-height, 58px) + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) 12px 0;
+        box-sizing: border-box;
+        background: var(--surface, #fff);
+        border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+    }
+
+    .uprof-mobile-back,
+    .uprof-mobile-header-spacer {
+        width: 38px;
+        height: 38px;
+    }
+
+    .uprof-mobile-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text, #12403e);
+        border: 1px solid var(--border, #dbe4e6);
+        border-radius: 50%;
+        text-decoration: none;
+        background: var(--background, #f8fafc);
+    }
+
+    .uprof-mobile-back svg {
+        width: 19px;
+        height: 19px;
+        transform: translate(-1px, -0.5px);
+    }
+
+    .uprof-mobile-heading {
+        min-width: 0;
+        text-align: center;
+    }
+
+    .uprof-mobile-heading h1 {
+        margin: 0;
+        color: var(--text, #12403e);
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.25;
+    }
+
+    .uprof-mobile-heading p {
+        margin: 2px 0 0;
+        color: var(--text-muted, #64748b);
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    body.user-profile-page .ul-content.user-profile-content {
+        width: 100%;
+        max-width: 680px;
+        min-width: 0;
+        margin: 0 auto;
+        padding: 12px clamp(12px, 3.5vw, 18px) 16px;
+        box-sizing: border-box;
+        overflow-x: clip;
+    }
+
+    .uprof-container {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        padding-top: 0;
+    }
+
+    .uprof-container,
+    .uprof-container * {
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .uprof-tabs-bar {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        margin: 0 0 14px;
+        padding: 4px;
+        border-radius: 14px;
+    }
+
+    .uprof-tab-btn {
+        flex: 1 1 0;
+        width: auto;
+        min-height: 42px !important;
+        gap: 4px;
+        padding: 7px 3px;
+        border-radius: 10px;
+        font-size: clamp(9px, 2.5vw, 11px);
+        line-height: 1.2;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .uprof-tab-btn svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+    }
+
+    .uprof-right {
+        gap: 14px;
+    }
+
+    .uprof-layout-2col {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .uprof-left {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 12px;
+    }
+
+    .uprof-avatar-card {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        padding: 16px 14px;
+        border-radius: 16px;
+    }
+
+    .uprof-avatar-circle {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 8px;
+        border-width: 2px;
+        font-size: 18px;
+    }
+
+    .uprof-name {
+        margin-bottom: 3px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .uprof-role-label {
+        margin-bottom: 8px;
+        font-size: 10px;
+    }
+
+    .uprof-member-badge {
+        margin-bottom: 12px;
+        padding: 4px 8px;
+        font-size: 9px;
+    }
+
+    .uprof-member-badge svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .uprof-quick-stats {
+        gap: 8px;
+    }
+
+    .uprof-qstat {
+        padding: 8px;
+        border-radius: 10px;
+    }
+
+    .uprof-qstat strong {
+        font-size: 17px;
+    }
+
+    .uprof-qstat span {
+        font-size: 9px;
+    }
+
+    .uprof-security-mobile-stats {
+        display: grid;
+    }
+
+    .uprof-section-card,
+    .uprof-member-card,
+    .uprof-preview-section {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .uprof-section-head {
+        gap: 8px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .uprof-section-head svg {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+    }
+
+    .uprof-form-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .uprof-form-group {
+        gap: 5px;
+    }
+
+    .uprof-form-group label {
+        font-size: 11px;
+    }
+
+    .uprof-form-group input,
+    .uprof-form-group select,
+    .uprof-select {
+        min-height: 44px;
+        height: 44px;
+        padding-right: 12px;
+        padding-left: 12px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+    .uprof-form-group small,
+    .uprof-error {
+        font-size: 10px;
+    }
+
+    .uprof-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .uprof-info-box {
+        padding: 9px 10px;
+        border-radius: 10px;
+    }
+
+    .uprof-info-box > span {
+        font-size: 8px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .uprof-info-box strong {
+        font-size: 11px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .uprof-security-pass-wrap {
+        position: relative;
+        width: 100%;
+    }
+
+    .uprof-security-pass-wrap input {
+        padding-right: 44px !important;
+    }
+
+    .uprof-security-password-eye {
+        display: flex;
+        right: 7px;
+        width: 34px;
+        min-width: 34px;
+        min-height: 34px !important;
+        color: var(--text-muted, #64748b);
+    }
+
+    .uprof-layout-2col .uprof-right form > div:last-child > .eg-btn-block {
+        width: 100% !important;
+        min-height: 44px !important;
+        justify-content: center;
+        padding: 11px 16px !important;
+    }
+
+    .uprof-pref-grid-3col {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .uprof-pref-grid-3col .uprof-col:first-child {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .uprof-col {
+        gap: 12px;
+    }
+
+    .uprof-member-card {
+        padding: 14px;
+    }
+
+    .uprof-card-head {
+        gap: 8px;
+        margin-bottom: 12px;
+        padding-bottom: 9px;
+        font-size: 13px;
+    }
+
+    .uprof-meta-list {
+        gap: 7px;
+    }
+
+    .uprof-meta-item {
+        gap: 8px;
+        font-size: 10.5px;
+    }
+
+    .uprof-meta-label {
+        min-width: 0;
+        gap: 6px;
+        font-size: 10px;
+    }
+
+    .uprof-meta-label svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .uprof-meta-val {
+        max-width: 44%;
+        font-size: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .uprof-status-pill {
+        gap: 4px;
+        padding: 3px 7px;
+        font-size: 9px;
+    }
+
+    .uprof-pref-group {
+        margin-bottom: 16px;
+    }
+
+    .uprof-pref-group-title {
+        margin-bottom: 8px;
+        font-size: 10px;
+    }
+
+    .uprof-pref-row {
+        gap: 8px;
+        padding: 10px 0;
+    }
+
+    .uprof-pref-title {
+        font-size: 11px;
+    }
+
+    .uprof-pref-desc {
+        font-size: 10px;
+        line-height: 1.35;
+    }
+
+    .uprof-theme-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .uprof-theme-card {
+        gap: 6px;
+        padding: 10px;
+        border-radius: 12px;
+    }
+
+    .uprof-theme-card-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+    }
+
+    .uprof-theme-card-title {
+        font-size: 11px;
+    }
+
+    .uprof-theme-card-desc {
+        font-size: 9px;
+    }
+
+    .uprof-theme-card .uprof-theme-badge-active {
+        position: static;
+        align-self: flex-start;
+        max-width: 100%;
+        margin-top: 2px;
+        padding: 2px 6px;
+        font-size: 8px;
+        white-space: normal;
+    }
+
+    .uprof-density-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+    .uprof-density-btn {
+        min-width: 0;
+        gap: 3px;
+        padding: 8px 4px;
+        border-radius: 10px;
+        font-size: 9px;
+    }
+
+    .uprof-density-btn span.label {
+        font-size: 9px;
+    }
+
+    .uprof-density-btn span.sub {
+        font-size: 8px;
+        line-height: 1.25;
+    }
+
+    .uprof-pref-save-desktop {
+        display: none !important;
+    }
+
+    .uprof-preview-section {
+        margin-top: 0;
+    }
+
+    .uprof-preview-head {
+        margin-bottom: 12px;
+    }
+
+    .uprof-preview-head h3 {
+        gap: 6px;
+        font-size: 14px;
+    }
+
+    .uprof-preview-head p {
+        margin-top: 4px;
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .uprof-preview-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .uprof-preview-card {
+        gap: 9px;
+        padding: 11px;
+        border-radius: 12px;
+    }
+
+    .uprof-preview-card-title {
+        font-size: 11px;
+    }
+
+    .uprof-preview-card .uprof-theme-badge-active {
+        top: 8px;
+        right: 8px;
+        padding: 2px 6px;
+        font-size: 8px;
+    }
+
+    .uprof-mock-light .mock-nav,
+    .uprof-mock-dark .mock-nav {
+        gap: 4px;
+        padding: 7px 8px;
+    }
+
+    .uprof-mock-light .mock-nav > div:last-child,
+    .uprof-mock-dark .mock-nav > div:last-child {
+        gap: 5px !important;
+        font-size: 9px !important;
+        white-space: nowrap;
+    }
+
+    .uprof-mock-light .mock-body,
+    .uprof-mock-dark .mock-body {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .uprof-mock-light .mock-card,
+    .uprof-mock-dark .mock-card {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .uprof-mock-light .mock-card > div,
+    .uprof-mock-dark .mock-card > div {
+        min-width: 0;
+    }
+
+    .uprof-pref-save-mobile {
+        display: flex;
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .uprof-pref-save-mobile .eg-btn-block {
+        display: flex;
+        width: 100%;
+        min-height: 46px !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border-radius: 12px;
+    }
+
+    .uprof-mobile-logout-form {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .uprof-mobile-logout-btn {
+        display: flex;
+        width: 100%;
+        min-height: 44px !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        color: #b42318;
+        background: rgba(220, 38, 38, 0.06);
+        border: 1px solid rgba(220, 38, 38, 0.18);
+        border-radius: 12px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 680px) {
+    body.user-profile-page #paneInfo .uprof-info-grid {
+        grid-auto-rows: minmax(54px, auto);
+        align-items: stretch;
+    }
+
+    body.user-profile-page #paneInfo .uprof-info-grid > .uprof-info-box {
+        display: flex;
+        height: 100%;
+        min-height: 54px;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 6px 10px;
+    }
+
+    body.user-profile-page #paneInfo .uprof-info-grid > .uprof-info-box > span {
+        margin-bottom: 0;
+    }
+
+    body.user-profile-page #paneInfo .uprof-division-box .uprof-cdrop {
+        margin-top: 0;
+    }
+
+    body.user-app-body.user-profile-page .ul-content.user-profile-content #paneInfo .uprof-division-box .uprof-cdrop-trigger {
+        height: 24px;
+        min-height: 24px !important;
+    }
+
+    body.user-profile-page .uprof-phone-input-wrap {
+        min-height: 0;
+        margin-top: 0;
+        gap: 7px;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    body.user-profile-page .uprof-phone-field,
+    body.user-profile-page .uprof-phone-field:focus {
+        width: 0;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        flex: 1 1 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        outline: 0 !important;
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: clamp(11.5px, 2.9vw, 12.5px);
+        line-height: 1.35;
+    }
+
+    body.user-profile-page .uprof-phone-field::placeholder {
+        font-size: clamp(10.5px, 2.7vw, 11.5px);
+    }
+
+    body.user-profile-page #cardNormalSecurity form > div:last-child > .uprof-btn-primary {
+        display: flex;
+        width: 100%;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-sizing: border-box;
+        padding: 12px 16px;
+    }
+
+    .uprof-security-mobile-check {
+        display: inline-flex;
+        width: 17px;
+        height: 17px;
+        flex: 0 0 17px;
+    }
 }

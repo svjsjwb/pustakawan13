@@ -4,7 +4,7 @@
 @section('content_class', 'user-home-content')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user-home.css') }}">
+<link rel="stylesheet" href="{{ asset('css/user-home.css') }}?v={{ file_exists(public_path('css/user-home.css')) ? filemtime(public_path('css/user-home.css')) : '1.0' }}">
 @endpush
 
 @section('content')
@@ -138,7 +138,7 @@
 
                                         <div class="coverflow-poster">
                                             @if($book->cover)
-                                                <img src="{{ asset('storage/' . $book->cover) }}" alt="{{ $book->title }}" loading="lazy" decoding="async">
+                                                <img src="{{ asset('storage/' . $book->cover) }}" alt="{{ $book->title }}" loading="eager" fetchpriority="{{ $index === 0 ? 'high' : 'low' }}" decoding="async">
                                             @else
                                                 <div class="coverflow-fallback-cover">
                                                     <div class="fallback-spine"></div>
@@ -264,7 +264,7 @@
                                     default        => '#497171',
                                 };
                             @endphp
-                            <span style="background: {{ $badgeBg }}; color: {{ $badgeColor }}; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px;">
+                            <span class="user-request-status-badge" data-status="{{ $latestRequest['status_raw'] ?? 'default' }}" style="background: {{ $badgeBg }}; color: {{ $badgeColor }}; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px;">
                                 {{ $latestRequest['status'] }}
                             </span>
                         @endif
@@ -290,7 +290,7 @@
                 </div>
 
                 @if($latestRequest && !empty($latestRequest['link']))
-                    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #f2f6f6;">
+                    <div class="user-request-detail-wrap" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #f2f6f6;">
                         <a href="{{ $latestRequest['link'] }}" class="user-request-detail-link">
                             Lihat Detail Permintaan <span aria-hidden="true">→</span>
                         </a>
@@ -419,6 +419,15 @@
 
         </div>
 
+        <div class="user-popular-mobile-footer">
+            <span>Geser untuk melihat koleksi</span>
+            <div class="user-popular-pagination" aria-label="Navigasi rekomendasi buku">
+                <button type="button" class="is-active" aria-label="Bagian rekomendasi 1"></button>
+                <button type="button" aria-label="Bagian rekomendasi 2"></button>
+                <button type="button" aria-label="Bagian rekomendasi 3"></button>
+            </div>
+        </div>
+
     </section>
 
 </div>
@@ -431,6 +440,8 @@
      BOOK DETAIL MODAL
 ========================================================== --}}
 </parameter>
+
+<div class="user-book-home-backdrop" aria-hidden="true"></div>
 
 <div
     id="userBookModal"
@@ -445,6 +456,13 @@
 
     <div class="user-book-modal-content">
 
+        <div class="user-book-mobile-toolbar">
+            <button type="button" id="userBookMobileBackButton" aria-label="Kembali ke Beranda">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>Kembali</span>
+            </button>
+        </div>
+
         {{-- =================================================
              3D BOOK
         ================================================== --}}
@@ -452,7 +470,8 @@
         <div class="user-book-3d-section">
 
             <div class="user-book-3d-hint">
-                <span aria-hidden="true">🔄</span> Drag mouse untuk memutar 360°
+                <span class="user-book-3d-hint-icon" aria-hidden="true">🔄</span>
+                <span class="user-book-3d-hint-text">Drag mouse untuk memutar 360°</span>
             </div>
 
 
@@ -645,7 +664,7 @@
             <div class="user-book-actions">
 
                 <a
-                    href="{{ route('catalog') }}"
+                    href="{{ route('user.catalog') }}"
                     class="user-book-catalog-btn"
                     id="userBookCatalogButton">
 
@@ -675,11 +694,11 @@
 @push('scripts')
 
 <script
-    src="{{ asset('js/user-home.js') }}">
+    src="{{ asset('js/user-home.js') }}?v={{ file_exists(public_path('js/user-home.js')) ? filemtime(public_path('js/user-home.js')) : '1.0' }}">
 </script>
 
 <script
-    src="{{ asset('js/userBook3d.js') }}">
+    src="{{ asset('js/userBook3d.js') }}?v={{ file_exists(public_path('js/userBook3d.js')) ? filemtime(public_path('js/userBook3d.js')) : '1.0' }}">
 </script>
 
 

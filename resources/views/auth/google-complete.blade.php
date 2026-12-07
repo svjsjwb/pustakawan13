@@ -5,7 +5,7 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -531,6 +531,18 @@
                 padding: 16px 14px;
                 border-radius: 14px;
             }
+        }
+
+        @media (max-width: 767px), (max-height: 600px) {
+            html, body {
+                height: auto !important;
+                min-height: 100%;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+            }
+            body { min-height: 100dvh; }
+            .auth-wrapper { margin: auto; }
+            .form-control, .form-select { min-height: 44px; font-size: 16px; }
         }
 
         @media (max-height: 600px) {

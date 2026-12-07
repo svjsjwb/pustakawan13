@@ -93,7 +93,9 @@ class NotificationController extends Controller
             $query->where('is_read', true);
         }
 
-        $notifications = $query->latest()->paginate(15)->withQueryString();
+        // Halaman "lihat semua" menampilkan seluruh riwayat agar pengelompokan tanggal
+        // dan penanda bahwa semua notifikasi telah dimuat tetap akurat.
+        $notifications = $query->latest()->get();
 
         $returnPath = $request->query('from');
         $returnPathName = is_string($returnPath) ? parse_url($returnPath, PHP_URL_PATH) : null;

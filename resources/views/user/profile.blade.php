@@ -1,6 +1,24 @@
 @extends('layouts.user')
 @section('title', 'My Profile – Perpustakaan Digital')
 @section('page-title', 'Profil Pengguna')
+@section('body_class', 'user-profile-page')
+@section('content_class', 'user-profile-content')
+
+@section('navbar')
+    @include('partials.user-navbar')
+    <header class="uprof-mobile-header">
+        <a href="{{ route('user.home') }}" class="uprof-mobile-back" aria-label="Kembali ke Beranda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+        </a>
+        <div class="uprof-mobile-heading">
+            <h1>Profil Saya</h1>
+            <p>Perpustakaan Tiga Serangkai</p>
+        </div>
+        <span class="uprof-mobile-header-spacer" aria-hidden="true"></span>
+    </header>
+@endsection
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/user-profile.css') }}">
@@ -282,6 +300,16 @@
                                     Anggota Aktif · #{{ str_pad($member->id, 5, '0', STR_PAD_LEFT) }}
                                 </div>
                             @endif
+                            <div class="uprof-quick-stats uprof-security-mobile-stats">
+                                <div class="uprof-qstat">
+                                    <strong>{{ $stats['totalBorrowed'] ?? ($member ? $member->borrowings()->count() : 0) }}</strong>
+                                    <span>Total Pinjam</span>
+                                </div>
+                                <div class="uprof-qstat">
+                                    <strong>{{ $stats['activeLoans'] ?? ($member ? $member->borrowings()->where('status', 'dipinjam')->count() : 0) }}</strong>
+                                    <span>Aktif</span>
+                                </div>
+                            </div>
                         @endif
                     </div>
                 </div>
@@ -310,9 +338,14 @@
                                 <div class="uprof-form-row">
                                     <div class="uprof-form-group" style="grid-column: 1 / -1;">
                                         <label>Password Lama <span style="color: #ef4444;">*</span></label>
-                                        <input type="password" name="current_password" required
-                                            placeholder="Masukkan kata sandi saat ini"
-                                            autocomplete="current-password">
+                                        <div class="uprof-security-pass-wrap">
+                                            <input type="password" name="current_password" id="profileCurrentPassword" required
+                                                placeholder="Masukkan kata sandi saat ini"
+                                                autocomplete="current-password">
+                                            <button type="button" class="uprof-eye-btn uprof-security-password-eye" onclick="togglePassEye('profileCurrentPassword', this)" aria-label="Tampilkan password">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            </button>
+                                        </div>
 
                                         <div style="margin-top: 6px;">
                                             <a href="javascript:void(0)" class="uprof-forgot-link" onclick="toggleSecurityView('forgot')">Lupa password?</a>
@@ -341,13 +374,23 @@
                             <div class="uprof-form-row">
                                 <div class="uprof-form-group">
                                     <label>{{ empty($user->password) ? 'Buat Password Baru' : 'Password Baru' }} <span style="color: #ef4444;">*</span></label>
-                                    <input type="password" name="password" required placeholder="Minimal 8 karakter"
-                                        autocomplete="new-password" minlength="8">
+                                    <div class="uprof-security-pass-wrap">
+                                        <input type="password" name="password" id="profileNewPassword" required placeholder="Minimal 8 karakter"
+                                            autocomplete="new-password" minlength="8">
+                                        <button type="button" class="uprof-eye-btn uprof-security-password-eye" onclick="togglePassEye('profileNewPassword', this)" aria-label="Tampilkan password">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="uprof-form-group">
                                     <label>Konfirmasi Password Baru <span style="color: #ef4444;">*</span></label>
-                                    <input type="password" name="password_confirmation" required
-                                        placeholder="Ketik ulang kata sandi baru" autocomplete="new-password">
+                                    <div class="uprof-security-pass-wrap">
+                                        <input type="password" name="password_confirmation" id="profileConfirmPassword" required
+                                            placeholder="Ketik ulang kata sandi baru" autocomplete="new-password">
+                                        <button type="button" class="uprof-eye-btn uprof-security-password-eye" onclick="togglePassEye('profileConfirmPassword', this)" aria-label="Tampilkan password">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             @error('password')
@@ -356,6 +399,13 @@
 
                             <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
                                 <button type="submit" class="uprof-btn-primary">
+                                    <svg class="uprof-security-mobile-check" width="17" height="17"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        aria-hidden="true">
+                                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                        <polyline points="7 3 7 8 15 8"></polyline>
+                                    </svg>
                                     <span>Simpan Perubahan</span>
                                 </button>
                             </div>
@@ -865,7 +915,7 @@
                             </div>
 
                             {{-- 3. Tombol Simpan Preferensi --}}
-                            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+                            <div class="uprof-pref-save-desktop" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
                                 <button type="submit" id="btnSaveAllPrefs" class="eg-btn-block"
                                     style="width: 100%; padding: 13px 20px; font-size: 13.5px; font-weight: 700;">
                                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
@@ -998,9 +1048,32 @@
                     </div>
                 </div>
 
+                <div class="uprof-pref-save-mobile">
+                    <button type="submit" id="btnSaveAllPrefsMobile" class="eg-btn-block">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        Simpan Preferensi
+                    </button>
+                </div>
+
+            </form>
+            <form method="POST" action="{{ route('logout') }}" class="uprof-mobile-logout-form">
+                @csrf
+                <button type="submit" class="uprof-mobile-logout-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Log Out
+                </button>
             </form>
         </div>
-
     </div>
 
     @push('scripts')
@@ -1116,7 +1189,9 @@
             async function submitAllPreferences(e) {
                 e.preventDefault();
                 const form = document.getElementById('prefMainForm');
-                const btn = document.getElementById('btnSaveAllPrefs');
+                const btn = window.matchMedia('(max-width: 680px)').matches
+                    ? document.getElementById('btnSaveAllPrefsMobile')
+                    : document.getElementById('btnSaveAllPrefs');
                 const originalBtnHtml = btn ? btn.innerHTML : '';
 
                 if (btn) {
