@@ -93,6 +93,73 @@ body {
     box-sizing: border-box;
 }
 
+.intro-content {
+    width: 100%;
+    max-width: 520px;
+}
+
+.intro-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    margin-bottom: 22px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.13);
+    color: #e5ffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.intro-content h1 {
+    max-width: 520px;
+    min-height: 2.08em;
+    margin: 0;
+    font-size: clamp(38px, 4.2vw, 62px);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+.intro-content h1 span {
+    display: block;
+    color: #91e5df;
+}
+
+.intro-content p {
+    max-width: 470px;
+    min-height: 5.1em;
+    margin: 24px 0 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.intro-decoration {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 24px;
+}
+
+.intro-decoration span {
+    display: block;
+    width: 12px;
+    height: 4px;
+    border-radius: 999px;
+    background: #8fe2dc;
+    opacity: .35;
+    transition: width .4s ease, opacity .4s ease;
+}
+
+.intro-decoration span.active {
+    width: 32px;
+    opacity: 1;
+}
+
 .intro-top {
     display: flex;
     flex-direction: column;
@@ -214,6 +281,7 @@ body {
    RIGHT PANEL — SOLID WHITE CARD
    ============================================================ */
 .login-panel {
+    min-width: 0;
     background: #ffffff;
     border-top-right-radius: 28px;
     border-bottom-right-radius: 28px;
@@ -277,6 +345,26 @@ body {
 /* FORM CONTROLS */
 .login-form {
     width: 100%;
+}
+
+.login-captcha {
+    display: flex;
+    min-height: 66px;
+    flex-direction: column;
+    justify-content: center;
+    margin: 2px 0 14px;
+}
+
+.login-captcha-error,
+.login-captcha-status {
+    margin: 6px 0 0;
+    color: #b42318;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.login-captcha-status:empty {
+    display: none;
 }
 
 .form-group {

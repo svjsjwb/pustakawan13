@@ -10,8 +10,6 @@
     <link rel="preload" as="image" href="{{ asset('images/bg-ts.jpeg') }}" fetchpriority="high">
     <link rel="stylesheet"
         href="{{ asset('css/login.css') }}?v={{ file_exists(public_path('css/login.css')) ? filemtime(public_path('css/login.css')) : '1.0' }}">
-    <link rel="stylesheet"
-        href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -91,8 +89,6 @@
                     <form method="POST" action="{{ route('login.store') }}" class="login-form" id="loginForm">
                         @csrf
 
-                        <input type="hidden" name="cf-turnstile-response" id="turnstileResponse">
-
                         <div class="form-group">
                             <label for="email">Username / Email</label>
                             <div class="input-wrapper">
@@ -137,6 +133,18 @@
                             <a href="{{ route('password.request') }}" class="forgot-link">Lupa Password?</a>
                         </div>
 
+                        <div class="login-captcha">
+                            <input type="hidden" name="cf-turnstile-response" id="loginTurnstileResponse">
+                            <div id="loginTurnstileWidget" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+                            @error('captcha')
+                                <p class="login-captcha-error" role="alert">{{ $message }}</p>
+                            @enderror
+                            @error('cf-turnstile-response')
+                                <p class="login-captcha-error" role="alert">{{ $message }}</p>
+                            @enderror
+                            <p id="loginCaptchaStatus" class="login-captcha-status" role="status" aria-live="polite"></p>
+                        </div>
+
                         <button type="submit" class="login-button" id="loginBtn">
                             <span>LOGIN</span>
                         </button>
@@ -174,15 +182,15 @@
         </div>
     </main>
 
-    {{-- Modal Verifikasi Cloudflare Turnstile --}}
+    {{-- Modal verifikasi untuk login Google --}}
     <div id="captchaModal" class="captcha-modal" aria-hidden="true" role="dialog" aria-modal="true"
         aria-labelledby="captchaModalTitle">
         <div class="captcha-box">
             <button type="button" class="captcha-close" id="captchaCloseBtn"
                 aria-label="Tutup verifikasi CAPTCHA">&times;</button>
             <h3 id="captchaModalTitle" class="captcha-title">Verifikasi Keamanan</h3>
-            <p class="captcha-subtitle">Selesaikan verifikasi di bawah ini sebelum melanjutkan login.</p>
-            <div id="turnstileWidget" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+            <p class="captcha-subtitle">Selesaikan verifikasi di bawah ini sebelum melanjutkan.</p>
+            <div id="googleTurnstileWidget" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
             <p id="captchaStatus" class="captcha-status" role="status" aria-live="polite"></p>
         </div>
     </div>
@@ -191,158 +199,129 @@
     <script>
         (function() {
             var loginForm = document.getElementById('loginForm');
-            var turnstileInput = document.getElementById('turnstileResponse');
-            var captchaModal = document.getElementById('captchaModal');
-            var captchaCloseBtn = document.getElementById('captchaCloseBtn');
-            var turnstileContainer = document.getElementById('turnstileWidget');
-            var captchaStatus = document.getElementById('captchaStatus');
-            if (!loginForm || !turnstileInput || !captchaModal || !turnstileContainer) return;
+            var loginWidget = document.getElementById('loginTurnstileWidget');
+            var loginResponse = document.getElementById('loginTurnstileResponse');
+            var loginStatus = document.getElementById('loginCaptchaStatus');
+            var modal = document.getElementById('captchaModal');
+            var closeButton = document.getElementById('captchaCloseBtn');
+            var googleWidget = document.getElementById('googleTurnstileWidget');
+            var modalStatus = document.getElementById('captchaStatus');
+            if (!loginForm || !loginWidget || !loginResponse || !modal || !googleWidget) return;
 
-            var siteKey = turnstileContainer.getAttribute('data-sitekey') || '';
-            var widgetId = null;
-            var isSubmittingAfterCaptcha = false;
-            turnstileInput.value = '';
+            var loginKey = loginWidget.getAttribute('data-sitekey') || '';
+            var googleKey = googleWidget.getAttribute('data-sitekey') || '';
+            var loginWidgetId = null;
+            var googleWidgetId = null;
+            var loginToken = '';
+            var googleSubmitting = false;
 
-            function setStatus(message, type) {
-                if (!captchaStatus) return;
-                captchaStatus.textContent = message || '';
-                captchaStatus.classList.remove('is-success', 'is-error');
-                if (type === 'success') captchaStatus.classList.add('is-success');
-                if (type === 'error') captchaStatus.classList.add('is-error');
+            function status(element, message, error) {
+                element.textContent = message;
+                element.classList.toggle('is-error', !!error);
+                element.classList.toggle('is-success', !!message && !error);
             }
 
-            function closeCaptchaModal() {
-                captchaModal.classList.remove('active');
-                captchaModal.setAttribute('aria-hidden', 'true');
-            }
-
-            function resetCaptcha() {
-                isSubmittingAfterCaptcha = false;
-                turnstileInput.value = '';
-                if (widgetId !== null) {
-                    window.turnstile.reset(widgetId);
-                }
-            }
-
-            function renderOrResetTurnstile() {
-                if (!siteKey) {
-                    setStatus('Konfigurasi Turnstile Site Key belum tersedia.', 'error');
+            function initLoginWidget() {
+                if (!loginKey) {
+                    status(loginStatus, 'Konfigurasi CAPTCHA belum tersedia.', true);
                     return;
                 }
-                if (typeof window.turnstile === 'undefined') {
-                    setStatus('Memuat verifikasi keamanan...', '');
-                    window.setTimeout(function() {
-                        if (captchaModal.classList.contains('active')) {
-                            renderOrResetTurnstile();
-                        }
-                    }, 250);
+                if (!window.turnstile) {
+                    window.setTimeout(initLoginWidget, 250);
                     return;
                 }
-
-                if (widgetId === null) {
-                    setStatus('', '');
-                    widgetId = window.turnstile.render(turnstileContainer, {
-                        sitekey: siteKey,
-                        theme: 'light',
-                        callback: function(token) {
-                            if (isSubmittingAfterCaptcha) return;
-                            if (turnstileInput.value) return;
-                            
-                            turnstileInput.value = token;
-                            setStatus('Verifikasi berhasil. Memproses login...', 'success');
-                            isSubmittingAfterCaptcha = true;
-                            
-                            var loginFlow = sessionStorage.getItem('login_flow');
-                            
-                            window.setTimeout(function() {
-                                closeCaptchaModal();
-                                
-                                if (loginFlow === 'google') {
-                                    sessionStorage.removeItem('login_flow');
-                                    var googleForm = document.createElement('form');
-                                    googleForm.method = 'POST';
-                                    googleForm.action = '{{ route("google.verify") }}';
-                                    googleForm.style.display = 'none';
-                                    
-                                    var csrfInput = document.createElement('input');
-                                    csrfInput.type = 'hidden';
-                                    csrfInput.name = '_token';
-                                    csrfInput.value = '{{ csrf_token() }}';
-                                    
-                                    var tokenInput = document.createElement('input');
-                                    tokenInput.type = 'hidden';
-                                    tokenInput.name = 'cf-turnstile-response';
-                                    tokenInput.value = token;
-                                    
-                                    googleForm.appendChild(csrfInput);
-                                    googleForm.appendChild(tokenInput);
-                                    document.body.appendChild(googleForm);
-                                    googleForm.submit();
-                                } else {
-                                    loginForm.submit();
-                                }
-                            }, 250);
-                        },
-                        'expired-callback': function() {
-                            setStatus('Verifikasi kedaluwarsa. Silakan ulangi.', 'error');
-                            resetCaptcha();
-                        },
-                        'error-callback': function() {
-                            setStatus('Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.', 'error');
-                            resetCaptcha();
-                        }
-                    });
-                } else {
-                    turnstileInput.value = '';
-                    setStatus('', '');
-                    window.turnstile.reset(widgetId);
-                }
+                loginWidgetId = window.turnstile.render(loginWidget, {
+                    sitekey: loginKey,
+                    theme: 'light',
+                    callback: function(token) {
+                        loginToken = token;
+                        loginResponse.value = token;
+                        status(loginStatus, '', false);
+                    },
+                    'expired-callback': function() {
+                        loginToken = '';
+                        loginResponse.value = '';
+                        status(loginStatus, 'Verifikasi kedaluwarsa. Silakan ulangi CAPTCHA.', true);
+                    },
+                    'error-callback': function() {
+                        loginToken = '';
+                        loginResponse.value = '';
+                        status(loginStatus, 'CAPTCHA gagal dimuat. Periksa koneksi lalu coba lagi.', true);
+                    }
+                });
             }
 
-            function openCaptchaModal() {
-                captchaModal.classList.add('active');
-                captchaModal.setAttribute('aria-hidden', 'false');
-                renderOrResetTurnstile();
+            function renderGoogleWidget() {
+                if (!googleKey) {
+                    status(modalStatus, 'Konfigurasi CAPTCHA belum tersedia.', true);
+                    return;
+                }
+                if (!window.turnstile) {
+                    window.setTimeout(renderGoogleWidget, 250);
+                    return;
+                }
+                if (googleWidgetId !== null) {
+                    window.turnstile.reset(googleWidgetId);
+                    return;
+                }
+                googleWidgetId = window.turnstile.render(googleWidget, {
+                    sitekey: googleKey,
+                    theme: 'light',
+                    callback: function(token) {
+                        if (googleSubmitting) return;
+                        googleSubmitting = true;
+                        var form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '{{ route("google.verify") }}';
+                        var csrf = document.createElement('input');
+                        csrf.type = 'hidden';
+                        csrf.name = '_token';
+                        csrf.value = '{{ csrf_token() }}';
+                        var response = document.createElement('input');
+                        response.type = 'hidden';
+                        response.name = 'cf-turnstile-response';
+                        response.value = token;
+                        form.append(csrf, response);
+                        document.body.appendChild(form);
+                        form.submit();
+                    },
+                    'expired-callback': function() {
+                        googleSubmitting = false;
+                        status(modalStatus, 'Verifikasi kedaluwarsa. Silakan ulangi.', true);
+                    },
+                    'error-callback': function() {
+                        googleSubmitting = false;
+                        status(modalStatus, 'Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.', true);
+                    }
+                });
             }
 
             loginForm.addEventListener('submit', function(event) {
-                if (isSubmittingAfterCaptcha && turnstileInput.value) {
+                if (!loginToken) {
+                    event.preventDefault();
+                    status(loginStatus, 'Selesaikan CAPTCHA sebelum login.', true);
                     return;
                 }
-                event.preventDefault();
-                openCaptchaModal();
+                var response = document.createElement('input');
+                response.type = 'hidden';
+                response.name = 'cf-turnstile-response';
+                response.value = loginToken;
+                loginForm.appendChild(response);
             });
 
-            if (captchaCloseBtn) {
-                captchaCloseBtn.addEventListener('click', function() {
-                    resetCaptcha();
-                    closeCaptchaModal();
-                });
-            }
+            initLoginWidget();
 
-            captchaModal.addEventListener('click', function(event) {
-                if (event.target === captchaModal) {
-                    resetCaptcha();
-                    closeCaptchaModal();
-                }
+            document.getElementById('googleLoginBtn').addEventListener('click', function() {
+                modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
+                renderGoogleWidget();
             });
-
-            document.addEventListener('keydown', function(event) {
-                if (event.key === 'Escape' && captchaModal.classList.contains('active')) {
-                    resetCaptcha();
-                    closeCaptchaModal();
-                }
+            closeButton.addEventListener('click', function() {
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+                if (googleWidgetId !== null && window.turnstile) window.turnstile.reset(googleWidgetId);
+                googleSubmitting = false;
             });
-
-            var googleLoginBtn = document.getElementById('googleLoginBtn');
-            if (googleLoginBtn) {
-                googleLoginBtn.addEventListener('click', function(event) {
-                    event.preventDefault();
-                    resetCaptcha();
-                    sessionStorage.setItem('login_flow', 'google');
-                    openCaptchaModal();
-                });
-            }
         })();
     </script>
 

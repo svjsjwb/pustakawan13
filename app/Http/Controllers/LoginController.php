@@ -36,6 +36,8 @@ class LoginController extends Controller
         ], [
             'cf-turnstile-response.required' =>
             'Silakan selesaikan verifikasi CAPTCHA terlebih dahulu.',
+            'cf-turnstile-response.string' =>
+            'Token CAPTCHA tidak valid. Silakan ulangi verifikasi.',
         ]);
 
         try {
