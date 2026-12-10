@@ -21,6 +21,29 @@ class CirculationController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->boolean('book_search')) {
+            $q = trim((string) $request->get('book_q', ''));
+            $bookQuery = DB::table('books')
+                ->select(['id', 'judul_buku as title', 'stok as available_stock']);
+
+            if ($q !== '') {
+                $bookQuery->where('judul_buku', 'ILIKE', '%' . $q . '%');
+            }
+
+            $items = $bookQuery
+                ->orderByRaw('CASE WHEN stok > 0 THEN 0 ELSE 1 END')
+                ->orderBy('judul_buku')
+                ->limit(30)
+                ->get()
+                ->map(fn ($b) => [
+                    'id' => (int) $b->id,
+                    'title' => (string) $b->title,
+                    'available_stock' => (int) ($b->available_stock ?? 0),
+                ]);
+
+            return response()->json($items);
+        }
+
         $members = Member::select(['id', 'member_number', 'name'])->orderBy('name')->get();
 
         $extensionRequests = Borrowing::with([
@@ -35,35 +58,25 @@ class CirculationController extends Controller
             ->get();
 
         /*
-         * Semua buku tetap ditampilkan,
-         * termasuk yang stok tersedia = 0.
+         * Muat 50 buku awal agar halaman /borrowings cepat (tanpa memuat 15.000+ buku sekaligus);
+         * pencarian seluruh koleksi dilakukan via ?book_search=1.
          */
-        $cacheFile = storage_path('framework/cache/books_dropdown.json');
-        $orderRaw = "
-    COALESCE(
-        NULLIF(
-            substring(judul_buku from '([0-9]+)$'),
-            ''
-        )::BIGINT,
-        0
-    ) ASC
-";
+        $books = DB::table('books')
+            ->select(['id', 'judul_buku as title', 'stok as available_stock'])
+            ->where('stok', '>', 0)
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get();
 
-        if (!file_exists($cacheFile) || (time() - filemtime($cacheFile) > 600)) {
-            $booksData = Book::select(['id', 'judul_buku', 'stok'])
-                ->orderByRaw($orderRaw)
-                ->get()
-                ->map(function ($b) {
-                    return (object) [
-                        'id' => $b->id,
-                        'title' => $b->title,
-                        'available_stock' => $b->available_stock,
-                    ];
-                });
-            @file_put_contents($cacheFile, json_encode($booksData));
-            $books = $booksData;
-        } else {
-            $books = json_decode(file_get_contents($cacheFile));
+        $oldBookId = old('book_id');
+        if ($oldBookId && !$books->contains('id', (int) $oldBookId)) {
+            $oldBook = DB::table('books')
+                ->select(['id', 'judul_buku as title', 'stok as available_stock'])
+                ->where('id', (int) $oldBookId)
+                ->first();
+            if ($oldBook) {
+                $books->prepend($oldBook);
+            }
         }
 
         $reservations = Reservation::with([

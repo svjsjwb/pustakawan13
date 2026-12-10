@@ -66,9 +66,9 @@
 .ur-filter .eg-search-input { min-width: 0; }
 .ur-filter-controls { display: flex; align-items: center; gap: 9px; }
 #reservationFilterForm .pd-select-wrapper[data-filter-key="status"] .pd-trigger {
-    width: 190px !important;
+    width: 150px !important;
     min-width: 0 !important;
-    max-width: 190px !important;
+    max-width: 150px !important;
 }
 .ur-search-button {
     min-height: 42px;

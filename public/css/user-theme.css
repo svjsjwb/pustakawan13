@@ -92,7 +92,7 @@ body {
     max-width: 1280px;
     margin: 0 auto;
     padding: 0 clamp(16px, 1.8vw, 22px);
-    height: clamp(60px, 4.2vw, 68px);
+    height: clamp(56px, 4.2vw, 68px);
     display: flex;
     align-items: center;
     justify-content: space-between;

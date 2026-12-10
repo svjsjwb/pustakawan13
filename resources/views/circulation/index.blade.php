@@ -1041,36 +1041,47 @@
                         bookSearch.setAttribute('aria-expanded', 'false');
                     };
 
-                    const renderBookSuggestions = function() {
-                        const query = bookSearch.value.trim().toLocaleLowerCase();
+                    const formatBookItemLabel = function(item) {
+                        const stockText = Number(item.available_stock) > 0
+                            ? 'Stok ' + item.available_stock
+                            : 'STOK HABIS';
+                        return String(item.title || '') + ' · ' + stockText;
+                    };
+
+                    const appendBookSuggestions = function(items) {
                         bookSuggestions.replaceChildren();
 
-                        const matchingOptions = Array.from(bookSelect.options).filter(function(option) {
-                            return option.value &&
-                                option.textContent.toLocaleLowerCase().includes(query);
-                        });
-
-                        if (!matchingOptions.length) {
+                        if (!items.length) {
                             const empty = document.createElement('div');
                             empty.className = 'book-picker-empty';
                             empty.textContent = 'Buku tidak ditemukan.';
                             bookSuggestions.appendChild(empty);
                         } else {
-                            matchingOptions.forEach(function(option) {
+                            items.forEach(function(item) {
                                 const suggestion = document.createElement('button');
                                 suggestion.type = 'button';
                                 suggestion.className = 'book-picker-option';
                                 suggestion.setAttribute('role', 'option');
-                                suggestion.setAttribute('aria-selected', String(option.value === bookSelect
-                                    .value));
-                                suggestion.disabled = option.disabled;
-                                suggestion.textContent = formatBookLabel(option);
+                                suggestion.setAttribute('aria-selected', String(String(item.id) === bookSelect.value));
+                                suggestion.disabled = Number(item.available_stock) <= 0;
+                                suggestion.textContent = item.label || formatBookItemLabel(item);
                                 suggestion.addEventListener('mousedown', function(event) {
                                     event.preventDefault();
                                 });
                                 suggestion.addEventListener('click', function() {
-                                    bookSelect.value = option.value;
-                                    bookSearch.value = formatBookLabel(option);
+                                    const idStr = String(item.id);
+                                    let opt = Array.from(bookSelect.options).find(function(o) {
+                                        return o.value === idStr;
+                                    });
+                                    if (!opt) {
+                                        opt = document.createElement('option');
+                                        opt.value = idStr;
+                                        opt.textContent = suggestion.textContent;
+                                        opt.disabled = suggestion.disabled;
+                                        bookSelect.appendChild(opt);
+                                    }
+                                    bookSelect.value = idStr;
+                                    bookSearch.value = suggestion.textContent;
                                     bookSearch.setCustomValidity('');
                                     bookSearch.focus();
                                     closeBookSuggestions();
@@ -1081,6 +1092,46 @@
 
                         bookSuggestions.hidden = false;
                         bookSearch.setAttribute('aria-expanded', 'true');
+                    };
+
+                    let bookSearchTimer = null;
+                    let activeSearchController = null;
+
+                    const renderBookSuggestions = function() {
+                        const query = bookSearch.value.trim();
+
+                        if (query === '') {
+                            const initialItems = Array.from(bookSelect.options)
+                                .filter(function(option) { return Boolean(option.value); })
+                                .map(function(option) {
+                                    return {
+                                        id: option.value,
+                                        label: formatBookLabel(option),
+                                        available_stock: option.disabled ? 0 : 1,
+                                    };
+                                });
+                            appendBookSuggestions(initialItems);
+                            return;
+                        }
+
+                        if (bookSearchTimer) window.clearTimeout(bookSearchTimer);
+                        bookSearchTimer = window.setTimeout(function() {
+                            if (activeSearchController) activeSearchController.abort();
+                            activeSearchController = new AbortController();
+
+                            fetch('{{ route('borrowings.index') }}?book_search=1&book_q=' + encodeURIComponent(query), {
+                                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                                signal: activeSearchController.signal,
+                            })
+                                .then(function(res) { return res.ok ? res.json() : []; })
+                                .then(function(items) {
+                                    appendBookSuggestions(Array.isArray(items) ? items : []);
+                                })
+                                .catch(function(err) {
+                                    if (err && err.name === 'AbortError') return;
+                                    appendBookSuggestions([]);
+                                });
+                        }, 220);
                     };
 
                     const selectedBook = bookSelect.options[bookSelect.selectedIndex];

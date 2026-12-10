@@ -18,77 +18,180 @@
             padding: 0;
             width: 100%;
             min-height: 100%;
-            background: #093033;
+            background: #0b2c2f;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         .auth-card-panel {
             position: relative;
             z-index: 2;
-            width: min(440px, 92vw);
+            width: min(500px, 92vw);
             background: #ffffff;
-            border-radius: 28px;
-            box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.45);
-            padding: 40px 36px 36px;
+            border-radius: 26px;
+            box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.4);
+            padding: 44px 44px 36px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
         }
 
         .auth-header {
-            margin-bottom: 22px;
+            margin-bottom: 26px;
+            text-align: left;
         }
 
         .auth-header h2 {
-            font-size: 24px;
+            font-size: 28px;
             font-weight: 800;
             color: #0f172a;
-            letter-spacing: -0.4px;
-            margin: 0 0 6px;
+            letter-spacing: -0.5px;
+            margin: 0 0 10px;
+            line-height: 1.15;
+            text-transform: uppercase;
         }
 
         .auth-header p {
-            font-size: 13.5px;
+            font-size: 14.5px;
             color: #64748b;
-            line-height: 1.5;
+            line-height: 1.6;
             margin: 0;
+            font-weight: 400;
+        }
+
+        .auth-card-panel .form-group {
+            margin-bottom: 22px !important;
+        }
+
+        .auth-card-panel .form-group label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .auth-card-panel .input-wrapper {
+            height: 48px;
+            border-radius: 12px;
+            border-color: #cbd5e1;
+        }
+
+        .auth-card-panel .input-icon {
+            width: 46px;
+            color: #64748b;
+        }
+
+        .auth-card-panel .input-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .auth-card-panel .input-wrapper input {
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .auth-card-panel .input-wrapper input::placeholder {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .auth-card-panel .login-button {
+            height: 48px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            box-shadow: 0 8px 20px -4px rgba(31, 112, 110, 0.38);
         }
 
         .alert-box {
-            padding: 11px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            line-height: 1.45;
-            margin-bottom: 18px;
-        }
-
-        .alert-error {
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+            font-weight: 500;
+            background: #d1fae5;
+            color: #065f46;
+            border: none;
         }
 
         .alert-success {
-            background: #f0fdf4;
-            color: #16a34a;
-            border: 1px solid #bbf7d0;
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .input-error {
+            border-color: #ef4444 !important;
+        }
+
+        .error-message {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #dc2626;
+            font-weight: 500;
         }
 
         .back-link {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            margin-top: 20px;
+            align-self: flex-start;
+            gap: 8px;
+            margin-top: 22px;
             color: #1f706e;
-            font-size: 13px;
+            font-size: 14.5px;
             font-weight: 600;
             text-decoration: none;
-            transition: color 0.2s ease;
+            transition: all 0.2s ease;
+            padding: 4px 0;
+        }
+
+        .back-link svg {
+            transition: transform 0.2s ease;
         }
 
         .back-link:hover {
             color: #165b59;
-            text-decoration: underline;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        @media (max-width: 600px) {
+            .auth-card-panel {
+                padding: 36px 28px 30px;
+                border-radius: 22px;
+                width: min(460px, 92vw);
+            }
+
+            .auth-header h2 {
+                font-size: 24px;
+            }
+
+            .auth-header p {
+                font-size: 13.5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-card-panel {
+                padding: 30px 22px 26px;
+                border-radius: 20px;
+            }
+
+            .auth-header h2 {
+                font-size: 22px;
+            }
+
+            .auth-header p {
+                font-size: 13px;
+            }
+
+            .back-link {
+                font-size: 13.5px;
+            }
         }
     </style>
 </head>
@@ -100,15 +203,9 @@
 
         <div class="auth-card-panel">
             <div class="auth-header">
-                <h2>LUPA PASSWORD</h2>
+                <h2>Lupa Password</h2>
                 <p>Masukkan email yang terdaftar. Kami akan mengirimkan kode OTP 6 digit untuk verifikasi.</p>
             </div>
-
-            @if ($errors->any())
-                <div class="alert-box alert-error">
-                    {{ $errors->first() }}
-                </div>
-            @endif
 
             @if (session('success') || session('status'))
                 <div class="alert-box alert-success">
@@ -121,7 +218,7 @@
 
                 <div class="form-group">
                     <label for="email">Alamat Email</label>
-                    <div class="input-wrapper">
+                    <div class="input-wrapper @error('email') input-error @enderror">
                         <span class="input-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -130,25 +227,26 @@
                             </svg>
                         </span>
                         <input id="email" type="email" name="email" value="{{ old('email') }}"
-                            placeholder="Masukkan email akun" required autocomplete="email" autofocus>
+                            placeholder="budi@contoh.com" required autocomplete="email" autofocus>
                     </div>
+                    @error('email')
+                        <span class="error-message">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <button type="submit" class="login-button" style="margin-top: 10px;">
+                <button type="submit" class="login-button">
                     <span>KIRIM OTP</span>
                 </button>
             </form>
 
-            <div>
-                <a class="back-link" href="{{ route('login') }}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="19" y1="12" x2="5" y2="12"></line>
-                        <polyline points="12 19 5 12 12 5"></polyline>
-                    </svg>
-                    Kembali ke Login
-                </a>
-            </div>
+            <a class="back-link" href="{{ route('login') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Kembali ke Login
+            </a>
         </div>
     </main>
 

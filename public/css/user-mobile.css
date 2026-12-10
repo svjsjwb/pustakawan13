@@ -151,7 +151,7 @@
     .eg-notif-footer { padding: 8px 12px !important; font-size: 11px !important; }
     #ulToastContainer {
         right: max(12px, env(safe-area-inset-right, 0px));
-        bottom: calc(58px + env(safe-area-inset-bottom));
+        bottom: calc(70px + env(safe-area-inset-bottom));
         left: auto;
         align-items: flex-end;
         gap: 6px;

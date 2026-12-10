@@ -375,7 +375,7 @@
     right: 48px;
     top: 50% !important;
     transform: translateY(-50%) !important;
-    width: 410px;
+    width: min(410px, 85vw);
     height: auto;
     min-height: 290px;
     display: flex;

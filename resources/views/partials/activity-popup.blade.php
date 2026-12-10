@@ -1,41 +1,48 @@
 @php
     $currentUser = Auth::user();
-    // Pop up pemberitahuan hanya muncul jika akun user sudah disetujui (role 'member')
+
+    // Popup hanya diproses pada halaman Home User
+    $isUserHome = request()->routeIs('user.home', 'dashboard');
+
+    // Popup hanya untuk akun dengan role member
     $isApprovedMember = $currentUser && $currentUser->role === 'member';
 
-    $isJustLoggedIn = session('just_logged_in') ? true : false;
-    if (session()->has('just_logged_in')) {
-        session()->forget('just_logged_in');
-    }
+    // Ambil dan hapus flag login hanya ketika berada di Home User
+    $isJustLoggedIn = $isUserHome ? (bool) session()->pull('just_logged_in', false) : false;
 
-    $popupActivities = ($isApprovedMember && \Illuminate\Support\Facades\Schema::hasTable('activities'))
-        ? \App\Models\Activity::orderByDesc('pinned_at')->latest()->take(5)->get()
-        : collect();
+    // Query aktivitas hanya dijalankan pada Home User
+    $popupActivities =
+        $isUserHome && $isApprovedMember && \Illuminate\Support\Facades\Schema::hasTable('activities')
+            ? \App\Models\Activity::orderByDesc('pinned_at')->latest()->take(5)->get()
+            : collect();
+
     $latestPopupActivity = $popupActivities->first();
 
-    $encodedActivities = $popupActivities->map(function ($act) {
-        return [
-            'id' => $act->id,
-            'title' => $act->title,
-            'description' => $act->description ?? 'Tidak ada rincian tambahan untuk aktivitas ini.',
-            'pinned' => (bool) $act->pinned_at,
-            'date' => $act->created_at ? $act->created_at->translatedFormat('d M Y, H:i') . ' WIB' : 'Baru saja',
-            'updated_timestamp' => $act->updated_at?->timestamp ?? ($act->created_at?->timestamp ?? time()),
-        ];
-    })->values();
+    $encodedActivities = $popupActivities
+        ->map(function ($act) {
+            return [
+                'id' => $act->id,
+                'title' => $act->title,
+                'description' => $act->description ?? 'Tidak ada rincian tambahan untuk aktivitas ini.',
+                'pinned' => (bool) $act->pinned_at,
+                'date' => $act->created_at ? $act->created_at->translatedFormat('d M Y, H:i') . ' WIB' : 'Baru saja',
+                'updated_timestamp' => $act->updated_at?->timestamp ?? ($act->created_at?->timestamp ?? time()),
+            ];
+        })
+        ->values();
 @endphp
 
 @if ($isApprovedMember && $popupActivities->isNotEmpty() && $latestPopupActivity)
-    <div id="shopeeActivityPopupOverlay" class="shopee-popup-overlay" aria-hidden="true" role="dialog"
-        aria-modal="true" data-latest-id="{{ $latestPopupActivity->id }}"
+    <div id="shopeeActivityPopupOverlay" class="shopee-popup-overlay" aria-hidden="true" role="dialog" aria-modal="true"
+        data-latest-id="{{ $latestPopupActivity->id }}"
         data-latest-time="{{ $latestPopupActivity->updated_at?->timestamp ?? $latestPopupActivity->created_at?->timestamp }}"
-        data-just-logged-in="{{ $isJustLoggedIn ? 'true' : 'false' }}"
-        data-user-id="{{ Auth::id() ?? 0 }}">
+        data-just-logged-in="{{ $isJustLoggedIn ? 'true' : 'false' }}" data-user-id="{{ Auth::id() ?? 0 }}">
 
         <div class="shopee-popup-wrapper">
 
             {{-- Tombol X mengambang di LUAR card, pojok kanan atas --}}
-            <button type="button" class="shopee-popup-close" id="shopeePopupCloseBtn" aria-label="Tutup Pengumuman" title="Tutup">
+            <button type="button" class="shopee-popup-close" id="shopeePopupCloseBtn" aria-label="Tutup Pengumuman"
+                title="Tutup">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -63,21 +70,25 @@
                                 <span class="ray r4"></span>
                             </div>
                             {{-- SVG Megafon ilustrasi --}}
-                            <svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg width="58" height="58" viewBox="0 0 64 64" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
                                 {{-- Badan megafon --}}
-                                <path d="M48 10 L18 24 L10 24 C7.8 24 6 25.8 6 28 L6 36 C6 38.2 7.8 40 10 40 L18 40 L48 54 C50.4 55.1 53 53.3 53 50.7 L53 13.3 C53 10.7 50.4 8.9 48 10Z"
-                                    fill="white" fill-opacity="0.95"/>
+                                <path
+                                    d="M48 10 L18 24 L10 24 C7.8 24 6 25.8 6 28 L6 36 C6 38.2 7.8 40 10 40 L18 40 L48 54 C50.4 55.1 53 53.3 53 50.7 L53 13.3 C53 10.7 50.4 8.9 48 10Z"
+                                    fill="white" fill-opacity="0.95" />
                                 {{-- Lubang suara / bell --}}
-                                <path d="M54 22 C57 24.5 59 27.5 59 32 C59 36.5 57 39.5 54 42"
-                                    stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.9"/>
-                                <path d="M56.5 17 C62 21 66 26.2 66 32 C66 37.8 62 43 56.5 47"
-                                    stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+                                <path d="M54 22 C57 24.5 59 27.5 59 32 C59 36.5 57 39.5 54 42" stroke="white"
+                                    stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.9" />
+                                <path d="M56.5 17 C62 21 66 26.2 66 32 C66 37.8 62 43 56.5 47" stroke="white"
+                                    stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5" />
                                 {{-- Handle bawah megafon --}}
-                                <path d="M18 40 L21 52 C21.6 54.2 23.9 55.5 26.1 54.9 C28.3 54.3 29.6 52 29 49.8 L26.5 40 Z"
-                                    fill="white" fill-opacity="0.75"/>
+                                <path
+                                    d="M18 40 L21 52 C21.6 54.2 23.9 55.5 26.1 54.9 C28.3 54.3 29.6 52 29 49.8 L26.5 40 Z"
+                                    fill="white" fill-opacity="0.75" />
                                 {{-- Sorotan kuning di ujung corong --}}
-                                <circle cx="11" cy="32" r="3.5" fill="#FFD700" opacity="0.9"/>
-                                <ellipse cx="31" cy="28" rx="6" ry="3" fill="#FFE135" opacity="0.35" transform="rotate(-15 31 28)"/>
+                                <circle cx="11" cy="32" r="3.5" fill="#FFD700" opacity="0.9" />
+                                <ellipse cx="31" cy="28" rx="6" ry="3" fill="#FFE135"
+                                    opacity="0.35" transform="rotate(-15 31 28)" />
                             </svg>
                         </div>
 
@@ -95,8 +106,10 @@
 
                     {{-- Wave bottom melengkung --}}
                     <svg class="shopee-header-wave" viewBox="0 0 420 44" preserveAspectRatio="none" aria-hidden="true">
-                        <path class="shopee-wave-back" d="M0,16 C80,42 180,0 310,20 C365,28 400,18 420,20 L420,44 L0,44 Z"></path>
-                        <path class="shopee-wave-front" d="M0,26 C100,46 220,8 360,28 C385,33 408,26 420,28 L420,44 L0,44 Z"></path>
+                        <path class="shopee-wave-back"
+                            d="M0,16 C80,42 180,0 310,20 C365,28 400,18 420,20 L420,44 L0,44 Z"></path>
+                        <path class="shopee-wave-front"
+                            d="M0,26 C100,46 220,8 360,28 C385,33 408,26 420,28 L420,44 L0,44 Z"></path>
                     </svg>
                 </div>
 
@@ -115,44 +128,65 @@
                             {{-- Blob mint di belakang buku --}}
                             <div class="shopee-book-blob"></div>
                             {{-- Ilustrasi tumpukan buku berwarna --}}
-                            <svg class="shopee-book-svg" viewBox="0 0 110 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg class="shopee-book-svg" viewBox="0 0 110 120" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
                                 {{-- Buku teal (paling bawah) --}}
-                                <rect x="8" y="82" width="78" height="22" rx="4" fill="#0d9488"/>
-                                <rect x="8" y="82" width="10" height="22" rx="3" fill="#0a7c72"/>
-                                <rect x="18" y="84" width="2" height="18" rx="1" fill="rgba(255,255,255,0.3)"/>
+                                <rect x="8" y="82" width="78" height="22" rx="4" fill="#0d9488" />
+                                <rect x="8" y="82" width="10" height="22" rx="3" fill="#0a7c72" />
+                                <rect x="18" y="84" width="2" height="18" rx="1"
+                                    fill="rgba(255,255,255,0.3)" />
                                 {{-- Buku orange (tengah) --}}
-                                <rect x="12" y="62" width="72" height="22" rx="4" fill="#f97316"/>
-                                <rect x="12" y="62" width="10" height="22" rx="3" fill="#ea6a08"/>
-                                <rect x="22" y="64" width="2" height="18" rx="1" fill="rgba(255,255,255,0.3)"/>
+                                <rect x="12" y="62" width="72" height="22" rx="4" fill="#f97316" />
+                                <rect x="12" y="62" width="10" height="22" rx="3" fill="#ea6a08" />
+                                <rect x="22" y="64" width="2" height="18" rx="1"
+                                    fill="rgba(255,255,255,0.3)" />
                                 {{-- Buku biru (atas) --}}
-                                <rect x="16" y="44" width="66" height="20" rx="4" fill="#3b82f6"/>
-                                <rect x="16" y="44" width="9" height="20" rx="3" fill="#2563eb"/>
-                                <rect x="25" y="46" width="2" height="16" rx="1" fill="rgba(255,255,255,0.3)"/>
+                                <rect x="16" y="44" width="66" height="20" rx="4" fill="#3b82f6" />
+                                <rect x="16" y="44" width="9" height="20" rx="3" fill="#2563eb" />
+                                <rect x="25" y="46" width="2" height="16" rx="1"
+                                    fill="rgba(255,255,255,0.3)" />
                                 {{-- Buku terbuka di atas (putih + sedikit shadow) --}}
-                                <path d="M22 44 C22 44 44 36 55 36 C66 36 88 44 88 44" stroke="#e2e8f0" stroke-width="2" fill="none"/>
-                                <path d="M22 44 L22 18 C22 16.9 22.7 16 24 15.5 C34 12 46 10 55 10 C64 10 76 12 86 15.5 C87.3 16 88 16.9 88 18 L88 44" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+                                <path d="M22 44 C22 44 44 36 55 36 C66 36 88 44 88 44" stroke="#e2e8f0"
+                                    stroke-width="2" fill="none" />
+                                <path
+                                    d="M22 44 L22 18 C22 16.9 22.7 16 24 15.5 C34 12 46 10 55 10 C64 10 76 12 86 15.5 C87.3 16 88 16.9 88 18 L88 44"
+                                    fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
                                 {{-- Halaman kiri buku --}}
-                                <path d="M22 44 L22 18 C32 14 44 11.5 55 11.5 L55 44 Z" fill="#ffffff"/>
+                                <path d="M22 44 L22 18 C32 14 44 11.5 55 11.5 L55 44 Z" fill="#ffffff" />
                                 {{-- Halaman kanan buku --}}
-                                <path d="M88 44 L88 18 C78 14 66 11.5 55 11.5 L55 44 Z" fill="#f1f5f9"/>
+                                <path d="M88 44 L88 18 C78 14 66 11.5 55 11.5 L55 44 Z" fill="#f1f5f9" />
                                 {{-- Garis teks di halaman kiri --}}
-                                <line x1="30" y1="22" x2="52" y2="20" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
-                                <line x1="30" y1="26" x2="52" y2="24.5" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
-                                <line x1="30" y1="30" x2="52" y2="29" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
-                                <line x1="30" y1="34" x2="48" y2="33.5" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+                                <line x1="30" y1="22" x2="52" y2="20" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <line x1="30" y1="26" x2="52" y2="24.5" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <line x1="30" y1="30" x2="52" y2="29" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <line x1="30" y1="34" x2="48" y2="33.5" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
                                 {{-- Garis teks di halaman kanan --}}
-                                <line x1="58" y1="20" x2="80" y2="22" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
-                                <line x1="58" y1="24.5" x2="80" y2="26" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
-                                <line x1="58" y1="29" x2="80" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
-                                <line x1="58" y1="33.5" x2="76" y2="34" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+                                <line x1="58" y1="20" x2="80" y2="22" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <line x1="58" y1="24.5" x2="80" y2="26" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <line x1="58" y1="29" x2="80" y2="30" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
+                                <line x1="58" y1="33.5" x2="76" y2="34" stroke="#cbd5e1"
+                                    stroke-width="1.2" stroke-linecap="round" />
                                 {{-- Spine tengah buku --}}
-                                <line x1="55" y1="44" x2="55" y2="10" stroke="#e2e8f0" stroke-width="1.5"/>
+                                <line x1="55" y1="44" x2="55" y2="10" stroke="#e2e8f0"
+                                    stroke-width="1.5" />
                                 {{-- Sinar kuning di atas buku --}}
-                                <line x1="55" y1="4" x2="55" y2="1" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="62" y1="6" x2="64" y2="3.5" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-                                <line x1="48" y1="6" x2="46" y2="3.5" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
-                                <line x1="68" y1="10" x2="71" y2="8.5" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>
-                                <line x1="42" y1="10" x2="39" y2="8.5" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="55" y1="4" x2="55" y2="1" stroke="#fbbf24"
+                                    stroke-width="2.5" stroke-linecap="round" />
+                                <line x1="62" y1="6" x2="64" y2="3.5" stroke="#fbbf24"
+                                    stroke-width="2" stroke-linecap="round" />
+                                <line x1="48" y1="6" x2="46" y2="3.5" stroke="#fbbf24"
+                                    stroke-width="2" stroke-linecap="round" />
+                                <line x1="68" y1="10" x2="71" y2="8.5" stroke="#fde68a"
+                                    stroke-width="1.5" stroke-linecap="round" />
+                                <line x1="42" y1="10" x2="39" y2="8.5" stroke="#fde68a"
+                                    stroke-width="1.5" stroke-linecap="round" />
                             </svg>
                         </div>
                     </div>
@@ -205,7 +239,7 @@
         window.__SHOPEE_ACTIVITIES__ = {!! json_encode($encodedActivities) !!};
         let shopeePopupScrollLock = null;
 
-        window.openShopeeActivityPopup = function () {
+        window.openShopeeActivityPopup = function() {
             const overlay = document.getElementById('shopeeActivityPopupOverlay');
             if (!overlay) return;
 
@@ -252,7 +286,7 @@
             overlay.setAttribute('aria-hidden', 'false');
         };
 
-        window.closeShopeeActivityPopup = function () {
+        window.closeShopeeActivityPopup = function() {
             const overlay = document.getElementById('shopeeActivityPopupOverlay');
             if (!overlay) return;
 
@@ -264,7 +298,9 @@
             const todayStr = new Date().toISOString().slice(0, 10);
 
             if (hideTodayCheckbox && hideTodayCheckbox.checked) {
-                try { localStorage.setItem(todayKey, todayStr); } catch (e) {}
+                try {
+                    localStorage.setItem(todayKey, todayStr);
+                } catch (e) {}
             }
 
             try {
@@ -284,7 +320,7 @@
                             'X-CSRF-TOKEN': csrfToken,
                             'Accept': 'application/json'
                         }
-                    }).catch(function () {});
+                    }).catch(function() {});
                 }
             }
 
@@ -320,7 +356,11 @@
 
             const sessionShownKey = 'shopee_popup_shown_session_u' + userId;
             const alreadyShownThisSession = (function() {
-                try { return sessionStorage.getItem(sessionShownKey) === '1'; } catch (e) { return false; }
+                try {
+                    return sessionStorage.getItem(sessionShownKey) === '1';
+                } catch (e) {
+                    return false;
+                }
             })();
 
             if (alreadyShownThisSession) return;
@@ -328,14 +368,22 @@
             const todayKey = 'shopee_hide_today_u' + userId + '_a' + latestId;
             const todayStr = new Date().toISOString().slice(0, 10);
             const hiddenToday = (function() {
-                try { return localStorage.getItem(todayKey) === todayStr; } catch (e) { return false; }
+                try {
+                    return localStorage.getItem(todayKey) === todayStr;
+                } catch (e) {
+                    return false;
+                }
             })();
 
             if (hiddenToday) return;
 
             const sessionDismissedKey = 'shopee_dismissed_session_u' + userId + '_a' + latestId;
             const dismissedThisSession = (function() {
-                try { return sessionStorage.getItem(sessionDismissedKey) === '1'; } catch (e) { return false; }
+                try {
+                    return sessionStorage.getItem(sessionDismissedKey) === '1';
+                } catch (e) {
+                    return false;
+                }
             })();
 
             if (dismissedThisSession) return;
@@ -352,7 +400,7 @@
                 sessionStorage.setItem(sessionShownKey, '1');
             } catch (e) {}
 
-            setTimeout(function () {
+            setTimeout(function() {
                 window.openShopeeActivityPopup();
             }, 300);
 
@@ -371,9 +419,9 @@
                 if (titleEl) titleEl.textContent = act.title;
                 if (descEl) descEl.innerHTML = act.description.replace(/\n/g, '<br>');
                 if (badgeTextEl) {
-                    badgeTextEl.innerHTML = act.pinned
-                        ? 'Pengumuman<br>Disematkan'
-                        : 'Pengumuman<br>Resmi';
+                    badgeTextEl.innerHTML = act.pinned ?
+                        'Pengumuman<br>Disematkan' :
+                        'Pengumuman<br>Resmi';
                 }
 
                 dots.forEach((dot, idx) => {
@@ -382,7 +430,7 @@
             }
 
             dots.forEach((dot) => {
-                dot.addEventListener('click', function () {
+                dot.addEventListener('click', function() {
                     const idx = parseInt(this.getAttribute('data-index'), 10);
                     switchSlide(idx);
                 });
@@ -394,13 +442,13 @@
             if (closeBtn) closeBtn.addEventListener('click', window.closeShopeeActivityPopup);
             if (confirmBtn) confirmBtn.addEventListener('click', window.closeShopeeActivityPopup);
 
-            overlay.addEventListener('click', function (e) {
+            overlay.addEventListener('click', function(e) {
                 if (e.target === overlay) {
                     window.closeShopeeActivityPopup();
                 }
             });
 
-            document.addEventListener('keydown', function (e) {
+            document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape' && overlay.classList.contains('active')) {
                     window.closeShopeeActivityPopup();
                 }

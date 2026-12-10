@@ -74,6 +74,9 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 
     // Google OAuth
+    Route::post('/auth/google/verify', [GoogleAuthController::class, 'verifyAndRedirect'])
+        ->middleware('throttle:5,1')
+        ->name('google.verify');
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
         ->name('google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])

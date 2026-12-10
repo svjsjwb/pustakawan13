@@ -9,229 +9,7 @@
     <meta name="color-scheme" content="dark light">
     <link rel="preload" as="image" href="{{ asset('images/bg-ts.jpeg') }}" fetchpriority="high">
     <link rel="stylesheet"
-        href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
-    <style>
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden !important;
-            overscroll-behavior: none;
-            background: #020f10;
-            font-family: Inter, "Segoe UI", Arial, sans-serif;
-            /* TIDAK ADA opacity:0 / visibility:hidden / transition di sini */
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
-
-        /* Block semua CSS keyframe dari register.css yang menyebabkan flash/blur pada refresh */
-        .login-page,
-        .login-background,
-        .login-container,
-        .login-card,
-        .login-intro,
-        .intro-content {
-            animation: none !important;
-            filter: none !important;
-        }
-
-        /* Login page: full viewport, no scroll */
-        .login-page {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            min-height: 100vh;
-            min-height: 100dvh;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
-            padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-        }
-
-        /* Login-only density: keep the centered two-column composition, reduce its dimensions. */
-        .login-container {
-            width: min(900px, 92vw);
-            max-width: 900px;
-            min-height: 460px;
-            grid-template-columns: minmax(0, 1fr) minmax(320px, 366px);
-            border-radius: 24px;
-        }
-
-        .login-panel { padding: clamp(22px, 2.3vw, 28px); }
-        .login-logo { width: 90px; height: 90px; margin-bottom: 14px; }
-        .login-header h2 { font-size: 24px; }
-        .form-group { margin-bottom: 9px; }
-        .input-wrapper { height: 44px; }
-        .login-button { height: 44px; }
-        .login-card { max-width: 340px; }
-
-        /* Responsive: medium-short screen (laptops ~768px height) */
-        @media (max-height: 780px) {
-            .login-page {
-                padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)) !important;
-            }
-
-            .login-container {
-                min-height: 432px !important;
-            }
-
-            .login-intro {
-                padding: 32px 36px !important;
-            }
-
-            .login-logo {
-                width: 84px !important;
-                height: 84px !important;
-                margin-bottom: 14px !important;
-            }
-
-            .login-panel {
-                padding: 28px 26px !important;
-            }
-
-            .login-header h2 {
-                font-size: 26px !important;
-            }
-
-            .form-group {
-                margin-bottom: 10px !important;
-            }
-        }
-
-        /* Responsive: very short screen (height <= 600px) */
-        @media (max-height: 600px) {
-            .login-page {
-                padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
-                overflow-y: auto !important;
-            }
-
-            .login-container {
-                min-height: 430px !important;
-            }
-
-            .login-intro {
-                padding: 22px 28px !important;
-            }
-
-            .login-logo {
-                width: 66px !important;
-                height: 66px !important;
-                margin-bottom: 8px !important;
-            }
-
-            .login-panel {
-                padding: 18px 20px !important;
-            }
-
-            .login-header h2 {
-                font-size: 22px !important;
-            }
-
-            .form-group {
-                margin-bottom: 8px !important;
-            }
-        }
-
-        /* Responsive: tablet */
-        @media (max-width: 900px) {
-            .login-page {
-                height: 100vh !important;
-                height: 100dvh !important;
-                overflow: hidden !important;
-            }
-
-            .login-container {
-                grid-template-columns: 1fr !important;
-                width: 88vw !important;
-                width: min(88vw, 376px) !important;
-                max-width: 376px !important;
-                min-height: auto !important;
-                height: auto !important;
-                transform: none;
-            }
-
-            .login-intro {
-                display: none !important;
-            }
-
-            .login-panel {
-                padding: 14px !important;
-                padding: clamp(11px, 3.3vw, 16px) !important;
-                border-left: none !important;
-            }
-        }
-
-        /* Responsive: mobile */
-        @media (max-width: 480px) {
-            html, body {
-                height: auto !important;
-                min-height: 100%;
-                overflow-x: hidden !important;
-                overflow-y: auto !important;
-            }
-            .login-page {
-                height: auto !important;
-                min-height: 100dvh !important;
-                overflow: visible !important;
-                padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
-            }
-
-            .login-container {
-                width: 88vw !important;
-                width: min(88vw, 338px) !important;
-                max-width: 338px !important;
-                min-height: auto !important;
-                height: auto !important;
-                border-radius: 18px !important;
-                transform: none;
-            }
-
-            .login-panel {
-                padding: 13px !important;
-                padding: clamp(11px, 3.2vw, 15px) !important;
-            }
-
-            .login-header h2 {
-                font-size: 19px !important;
-            }
-
-            .form-group {
-                margin-bottom: 7px !important;
-            }
-
-            .login-form .input-wrapper {
-                position: relative;
-                display: flex;
-                height: 44px;
-                align-items: center;
-            }
-            .login-form .input-wrapper input {
-                box-sizing: border-box;
-                flex: 1 1 0;
-                min-width: 0;
-                height: 100%;
-                padding: 0 14px 0 0;
-                font-family: inherit;
-                font-size: 16px !important;
-                line-height: 1.25;
-                text-align: left;
-            }
-            .login-form .password-wrapper input { padding: 0 48px 0 4px; }
-        }
-
-        @media (max-width: 900px) and (max-height: 560px) {
-            html, body { height: auto !important; min-height: 100%; overflow-y: auto !important; }
-            .login-page { height: auto !important; min-height: 100dvh !important; overflow-y: auto !important; }
-        }
-    </style>
+        href="{{ asset('css/login.css') }}?v={{ file_exists(public_path('css/login.css')) ? filemtime(public_path('css/login.css')) : '1.0' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -311,8 +89,6 @@
                     <form method="POST" action="{{ route('login.store') }}" class="login-form" id="loginForm">
                         @csrf
 
-                        <input type="hidden" name="cf-turnstile-response" id="turnstileResponse">
-
                         <div class="form-group">
                             <label for="email">Username / Email</label>
                             <div class="input-wrapper">
@@ -357,6 +133,14 @@
                             <a href="{{ route('password.request') }}" class="forgot-link">Lupa Password?</a>
                         </div>
 
+                        <input type="hidden" name="cf-turnstile-response" id="loginTurnstileResponse">
+                        @error('captcha')
+                            <p class="login-captcha-error" role="alert">{{ $message }}</p>
+                        @enderror
+                        @error('cf-turnstile-response')
+                            <p class="login-captcha-error" role="alert">{{ $message }}</p>
+                        @enderror
+
                         <button type="submit" class="login-button" id="loginBtn">
                             <span>LOGIN</span>
                         </button>
@@ -368,7 +152,7 @@
                         <span></span>
                     </div>
 
-                    <a href="{{ route('google.redirect') }}" class="google-button" id="googleLoginBtn">
+                    <button type="button" class="google-button" id="googleLoginBtn">
                         <span class="google-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
                                 <path fill="#4285F4"
@@ -382,7 +166,7 @@
                             </svg>
                         </span>
                         <span>Login dengan Google</span>
-                    </a>
+                    </button>
 
                     <div class="register-text">
                         <span>Belum punya akun?</span>
@@ -393,6 +177,128 @@
             </section>
         </div>
     </main>
+
+    {{-- Modal verifikasi untuk login Google --}}
+    <div id="captchaModal" class="captcha-modal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="captchaModalTitle">
+        <div class="captcha-box">
+            <button type="button" class="captcha-close" id="captchaCloseBtn"
+                aria-label="Tutup verifikasi CAPTCHA">&times;</button>
+            <h3 id="captchaModalTitle" class="captcha-title">Verifikasi Keamanan</h3>
+            <p class="captcha-subtitle">Selesaikan verifikasi di bawah ini sebelum melanjutkan.</p>
+            <div id="googleTurnstileWidget" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+            <p id="captchaStatus" class="captcha-status" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script>
+        (function() {
+            var loginForm = document.getElementById('loginForm');
+            var loginResponse = document.getElementById('loginTurnstileResponse');
+            var modal = document.getElementById('captchaModal');
+            var closeButton = document.getElementById('captchaCloseBtn');
+            var googleWidget = document.getElementById('googleTurnstileWidget');
+            var modalStatus = document.getElementById('captchaStatus');
+            if (!loginForm || !loginResponse || !modal || !googleWidget) return;
+
+            var googleKey = googleWidget.getAttribute('data-sitekey') || '';
+            var googleWidgetId = null;
+            var loginToken = '';
+            var googleSubmitting = false;
+            var pendingAuthMode = 'google';
+
+            function status(element, message, error) {
+                element.textContent = message;
+                element.classList.toggle('is-error', !!error);
+                element.classList.toggle('is-success', !!message && !error);
+            }
+
+            function renderGoogleWidget() {
+                if (!googleKey) {
+                    status(modalStatus, 'Konfigurasi CAPTCHA belum tersedia.', true);
+                    return;
+                }
+                if (!window.turnstile) {
+                    window.setTimeout(renderGoogleWidget, 250);
+                    return;
+                }
+                if (googleWidgetId !== null) {
+                    window.turnstile.reset(googleWidgetId);
+                    return;
+                }
+                googleWidgetId = window.turnstile.render(googleWidget, {
+                    sitekey: googleKey,
+                    theme: 'light',
+                    callback: function(token) {
+                        if (pendingAuthMode === 'login') {
+                            loginToken = token;
+                            loginResponse.value = token;
+                            modal.classList.remove('active');
+                            modal.setAttribute('aria-hidden', 'true');
+                            loginForm.submit();
+                            return;
+                        }
+                        if (googleSubmitting) return;
+                        googleSubmitting = true;
+                        var form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '{{ route("google.verify") }}';
+                        var csrf = document.createElement('input');
+                        csrf.type = 'hidden';
+                        csrf.name = '_token';
+                        csrf.value = '{{ csrf_token() }}';
+                        var response = document.createElement('input');
+                        response.type = 'hidden';
+                        response.name = 'cf-turnstile-response';
+                        response.value = token;
+                        form.append(csrf, response);
+                        document.body.appendChild(form);
+                        form.submit();
+                    },
+                    'expired-callback': function() {
+                        googleSubmitting = false;
+                        loginToken = '';
+                        loginResponse.value = '';
+                        status(modalStatus, 'Verifikasi kedaluwarsa. Silakan ulangi.', true);
+                    },
+                    'error-callback': function() {
+                        googleSubmitting = false;
+                        loginToken = '';
+                        loginResponse.value = '';
+                        status(modalStatus, 'Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.', true);
+                    }
+                });
+            }
+
+            loginForm.addEventListener('submit', function(event) {
+                if (!loginToken) {
+                    event.preventDefault();
+                    pendingAuthMode = 'login';
+                    status(modalStatus, '', false);
+                    modal.classList.add('active');
+                    modal.setAttribute('aria-hidden', 'false');
+                    renderGoogleWidget();
+                    return;
+                }
+                loginResponse.value = loginToken;
+            });
+
+            document.getElementById('googleLoginBtn').addEventListener('click', function() {
+                pendingAuthMode = 'google';
+                status(modalStatus, '', false);
+                modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
+                renderGoogleWidget();
+            });
+            closeButton.addEventListener('click', function() {
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+                if (googleWidgetId !== null && window.turnstile) window.turnstile.reset(googleWidgetId);
+                googleSubmitting = false;
+            });
+        })();
+    </script>
 
     <script>
         (function() {

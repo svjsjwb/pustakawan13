@@ -36,19 +36,25 @@ class LoginController extends Controller
         ], [
             'cf-turnstile-response.required' =>
             'Silakan selesaikan verifikasi CAPTCHA terlebih dahulu.',
+            'cf-turnstile-response.string' =>
+            'Token CAPTCHA tidak valid. Silakan ulangi verifikasi.',
         ]);
 
         try {
-            $captchaResponse = Http::asForm()
-                ->timeout(10)
-                ->post(
-                    'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-                    [
-                        'secret' => config('services.turnstile.secret_key'),
-                        'response' => $request->input('cf-turnstile-response'),
-                        'remoteip' => $request->ip(),
-                    ]
-                );
+            $caBundle = 'C:\\laragon\\etc\\ssl\\cacert.pem';
+            $httpRequest = Http::asForm()->timeout(10);
+            if (is_file($caBundle)) {
+                $httpRequest = $httpRequest->withOptions(['verify' => $caBundle]);
+            }
+
+            $captchaResponse = $httpRequest->post(
+                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                [
+                    'secret' => config('services.turnstile.secret_key'),
+                    'response' => $request->input('cf-turnstile-response'),
+                    'remoteip' => $request->ip(),
+                ]
+            );
 
             $captchaResult = $captchaResponse->json();
         } catch (\Throwable $e) {
@@ -130,6 +136,7 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $request->session()->flash('just_logged_in', true);
         $request->session()->put('just_logged_in', true);
+        $request->session()->save();
 
         if ($user->role === 'guest') {
             $request->session()->put('show_guest_approval_popup', true);

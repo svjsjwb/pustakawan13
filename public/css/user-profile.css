@@ -1660,7 +1660,7 @@ select.uprof-select {
         gap: 4px;
         padding: 7px 3px;
         border-radius: 10px;
-        font-size: clamp(9px, 2.5vw, 11px);
+        font-size: clamp(11px, 2.5vw, 14px);
         line-height: 1.2;
         white-space: normal;
         text-align: center;

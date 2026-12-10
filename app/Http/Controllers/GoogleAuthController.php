@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
@@ -63,12 +64,46 @@ class GoogleAuthController extends Controller
     /**
      * Redirect user ke halaman login Google.
      */
-    public function redirect()
+    public function redirect(Request $request)
     {
+        if (!$request->session()->get('turnstile_verified_for_google')) {
+            return redirect()
+                ->route('login')
+                ->with('error', 'Verifikasi keamanan diperlukan. Silakan coba lagi.');
+        }
+
+        $verifiedAt = $request->session()->get('turnstile_verified_at');
+        if (!$verifiedAt || (now()->timestamp - $verifiedAt) > 300) {
+            $request->session()->forget(['turnstile_verified_for_google', 'turnstile_verified_at']);
+            return redirect()
+                ->route('login')
+                ->with('error', 'Verifikasi keamanan kedaluwarsa. Silakan coba lagi.');
+        }
+
+        $request->session()->forget(['turnstile_verified_for_google', 'turnstile_verified_at']);
+
         return $this->googleDriver()
             ->stateless()
             ->with(['prompt' => 'select_account'])
             ->redirect();
+    }
+
+    /**
+     * Verify Turnstile token dari Google login flow.
+     * Set session flag dan redirect ke Google OAuth.
+     */
+    public function verifyAndRedirect(Request $request)
+    {
+        if (!$this->validateTurnstile($request)) {
+            return redirect()
+                ->route('login')
+                ->withErrors(['captcha' => 'Verifikasi CAPTCHA tidak valid atau sudah kedaluwarsa. Silakan coba lagi.']);
+        }
+
+        $request->session()->put('turnstile_verified_for_google', true);
+        $request->session()->put('turnstile_verified_at', now()->timestamp);
+
+        return redirect()->route('google.redirect');
     }
 
     /**
@@ -576,5 +611,43 @@ class GoogleAuthController extends Controller
                 'success',
                 'Login berhasil.'
             );
+    }
+
+    /**
+     * Validasi Cloudflare Turnstile token.
+     */
+    private function validateTurnstile(Request $request): bool
+    {
+        $request->validate([
+            'cf-turnstile-response' => ['required', 'string'],
+        ], [
+            'cf-turnstile-response.required' => 'Silakan selesaikan verifikasi CAPTCHA terlebih dahulu.',
+        ]);
+
+        try {
+            $caBundle = 'C:\\laragon\\etc\\ssl\\cacert.pem';
+            $httpRequest = Http::asForm()->timeout(10);
+
+            if (is_file($caBundle)) {
+                $httpRequest = $httpRequest->withOptions(['verify' => $caBundle]);
+            }
+
+            $captchaResponse = $httpRequest->post(
+                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                [
+                    'secret' => config('services.turnstile.secret_key'),
+                    'response' => $request->input('cf-turnstile-response'),
+                    'remoteip' => $request->ip(),
+                ]
+            );
+
+            $captchaResult = $captchaResponse->json();
+
+            return $captchaResponse->successful()
+                && is_array($captchaResult)
+                && ($captchaResult['success'] ?? false);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

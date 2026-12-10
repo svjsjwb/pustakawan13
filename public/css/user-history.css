@@ -296,5 +296,5 @@
 }
 
 @media (max-width: 540px) {
-    .uhist-table { display: block; overflow-x: auto; }
+    .uhist-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
