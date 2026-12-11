@@ -33,7 +33,7 @@
 /* ── Shell ───────────────────────────────────────────────────── */
 .ul-shell {
     display: flex;
-    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 /* =============================================================
@@ -42,7 +42,7 @@
 
 .ul-sidebar {
     width: var(--sidebar-w);
-    min-height: 100vh;
+    min-height: 100dvh;
     background: var(--sidebar-bg);
     display: flex;
     flex-direction: column;
@@ -322,7 +322,7 @@
     margin-left: var(--sidebar-w);
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: 100dvh;
     transition: margin-left .28s cubic-bezier(.4,0,.2,1);
 }
 
@@ -703,7 +703,7 @@
 .ul-content {
     flex: 1;
     width: 100%;
-    max-width: 1160px;
+    max-width: clamp(1160px, 85vw, 1600px);
     margin: 0 auto;
     padding: clamp(22px, 2.2vw, 28px) clamp(16px, 1.8vw, 22px) 52px;
     box-sizing: border-box;

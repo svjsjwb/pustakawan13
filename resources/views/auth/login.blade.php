@@ -241,6 +241,8 @@
                         }
                         if (googleSubmitting) return;
                         googleSubmitting = true;
+                        pendingAuthMode = 'login';
+                        loginToken = token;
                         var form = document.createElement('form');
                         form.method = 'POST';
                         form.action = '{{ route("google.verify") }}';

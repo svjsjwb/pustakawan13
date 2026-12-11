@@ -3761,7 +3761,7 @@
 @media (max-width: 680px) {
     html:has(body.user-home-book-detail-page),
     body.user-home-book-detail-page { height: 100%; overflow: hidden !important; overscroll-behavior: none; }
-    body.user-home-book-detail-page .app { height: 100vh; height: 100svh; max-height: 100svh; overflow: visible !important; overscroll-behavior: none; }
+    body.user-home-book-detail-page .app { height: 100dvh; height: 100svh; max-height: 100svh; overflow: visible !important; overscroll-behavior: none; }
     body.user-home-book-detail-page .ul-content.user-home-content { height: 100dvh; max-height: 100dvh; overflow: hidden !important; overscroll-behavior: none; }
     body.user-home-book-detail-page .eg-navbar,
     body.user-home-book-detail-page .user-home { filter: none; }
