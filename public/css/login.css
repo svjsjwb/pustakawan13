@@ -662,28 +662,7 @@ main.login-page {
 
 /* RESPONSIVE CLEANUP */
 
-/* Responsive: tablet */
-@media (max-width: 900px) {
-    .login-page {
-        height: 100vh !important;
-        height: 100dvh !important;
-        overflow: hidden !important;
-    }
-
-    .login-container {
-        grid-template-columns: 1fr !important;
-        max-width: 430px !important;
-    }
-
-    .login-intro {
-        display: none !important;
-    }
-
-    .login-panel {
-        padding: 24px 20px !important;
-        border-left: none !important;
-    }
-}
+/* Responsive: tablet — merged single breakpoint block below (line ~791) */
 
 /* Responsive: mobile */
 @media (max-width: 480px) {
@@ -817,13 +796,13 @@ main.login-page {
 }
 
 /* ============================================================
-    RESPONSIVE: TABLET + SHORT HEIGHT (MAX-WIDTH 900PX AND MAX-HEIGHT 560PX)
-    Copied from login.blade.php inline styles
-    ============================================================ */
-@media (max-width: 900px) and (max-height: 560px) {
-    html, body { height: auto !important; min-height: 100%; overflow-y: auto !important; }
-    .login-page { height: auto !important; min-height: 100dvh !important; overflow-y: auto !important; }
-}
+     RESPONSIVE: TABLET + SHORT HEIGHT (MAX-WIDTH 900PX AND MAX-HEIGHT 560PX)
+     Copied from login.blade.php inline styles
+     ============================================================ */
+/* REMOVED: This media query conflicted with tablet breakpoint above.
+   Tablets with height < 560px are extremely rare (old netbooks).
+   The generic tablet rules (max-width: 900px) handle these cases adequately.
+   Removal prevents overflow-y: auto from contradicting overflow: hidden. */
 
 /* ============================================================
     CLOUDFLARE TURNSTILE CAPTCHA MODAL

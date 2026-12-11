@@ -703,7 +703,7 @@
 .ul-content {
     flex: 1;
     width: 100%;
-    max-width: clamp(1160px, 85vw, 1600px);
+    max-width: min(1160px, 90vw);
     margin: 0 auto;
     padding: clamp(22px, 2.2vw, 28px) clamp(16px, 1.8vw, 22px) 52px;
     box-sizing: border-box;

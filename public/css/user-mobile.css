@@ -93,7 +93,7 @@
     .saas-search-form { min-height: 44px; }
 
     .user-mobile-bottom-nav {
-        position: fixed !important; z-index: 1100; right: 0; bottom: 0; left: 0;
+        position: fixed !important; z-index: 1101; right: 0; bottom: 0; left: 0;
         display: grid; width: 100%; box-sizing: border-box; grid-template-columns: repeat(5, minmax(0, 1fr));
         padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
         border-top: 1px solid #e5ebef; background: rgba(255,255,255,.98);

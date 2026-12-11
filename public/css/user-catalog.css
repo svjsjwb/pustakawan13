@@ -822,6 +822,7 @@ main.catalog-book-detail-pending {
 
 .saas-modal-dialog {
     position: relative;
+    z-index: 2001;
     width: min(920px, calc(100vw - 48px));
     max-width: 920px;
     max-height: 90vh;
@@ -2166,7 +2167,7 @@ main.catalog-book-detail-pending {
     }
     .saas-modal-backdrop,
     .saas-modal-backdrop.active {
-        position: fixed; z-index: 1150; inset: 0;
+        position: fixed; z-index: 2000; inset: 0;
         display: block; overflow: hidden; padding: 64px 0 calc(62px + env(safe-area-inset-bottom)); box-sizing: border-box; background: #f7f9fb;
         overscroll-behavior: contain; touch-action: pan-y;
         opacity: 0; visibility: hidden; backdrop-filter: none; -webkit-backdrop-filter: none;

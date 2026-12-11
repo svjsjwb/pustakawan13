@@ -66,6 +66,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const resetButton =
         document.getElementById('book3dReset');
 
+    if (!book || !stage || !modal) {
+        return;
+    }
+
 
     /* =====================================================
        ROTATION

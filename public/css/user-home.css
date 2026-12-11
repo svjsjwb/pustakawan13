@@ -1921,7 +1921,7 @@
 
     cursor: pointer;
 
-    z-index: 50;
+    z-index: 10000;
 }
 
 
