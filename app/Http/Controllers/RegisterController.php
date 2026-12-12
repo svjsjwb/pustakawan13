@@ -53,69 +53,17 @@ class RegisterController extends Controller
             ],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | BUAT USER
-        |--------------------------------------------------------------------------
-        */
-
         $cleanEmail = strtolower(trim($validated['email']));
-        $existingMember = Member::whereRaw('LOWER(email) = ?', [$cleanEmail])->first();
-        $role = $existingMember ? 'member' : 'guest';
 
+        // Registrasi mandiri selalu membuat Guest. Data Member hanya dibuat
+        // setelah admin menyetujui pendaftaran.
         $user = User::create([
-            'name'     => $validated['name'],
-            'email'    => $cleanEmail,
-            'password' => Hash::make($validated['password']),
-            'role'     => $role,
+            'name' => $validated['name'],
+            'email' => $cleanEmail,
+            'division' => $validated['division'],
+            'password' => $validated['password'],
+            'role' => 'guest',
         ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | BUAT NOMOR ANGGOTA OTOMATIS
-        |--------------------------------------------------------------------------
-        */
-
-        $nextMemberId = (Member::max('id') ?? 0) + 1;
-
-        $memberNumber = 'MEM' . str_pad(
-            $nextMemberId,
-            4,
-            '0',
-            STR_PAD_LEFT
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | DATA PENDAFTAR DI MEMBERS
-        |--------------------------------------------------------------------------
-        */
-
-        if ($existingMember) {
-            $existingMember->update([
-                'user_id'  => $user->id,
-                'name'     => $validated['name'],
-                'division' => $validated['division'],
-            ]);
-            $member = $existingMember;
-        } else {
-            $member = Member::forceCreate([
-                'user_id'       => $user->id,
-                'member_number' => $memberNumber,
-                'name'          => $validated['name'],
-                'email'         => $user->email,
-                'division'      => $validated['division'],
-                'phone'         => null,
-                'address'       => null,
-                'nis_nip'       => null,
-                'gender'        => null,
-                'class'         => null,
-                'registered_at' => now()->toDateString(),
-                'status'        => 'nonaktif',
-            ]);
-        }
-
-        app(\App\Services\MemberStatusService::class)->sync($member);
 
         /*
         |--------------------------------------------------------------------------
@@ -136,20 +84,11 @@ class RegisterController extends Controller
             );
         }
 
-        if ($user->role === 'member') {
-            return redirect()
-                ->route('login')
-                ->with(
-                    'success',
-                    'Pendaftaran berhasil. Akun Anda telah disetujui sebagai member. Silakan login.'
-                );
-        }
-
         return redirect()
             ->route('login')
             ->with(
                 'success',
-                'Pendaftaran berhasil. Akun Anda sedang menunggu persetujuan Admin.'
+                'Pendaftaran berhasil. Verifikasi email Anda, lalu tunggu persetujuan Admin.'
             );
     }
 }
