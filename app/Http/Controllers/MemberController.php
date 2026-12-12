@@ -118,73 +118,68 @@ class MemberController extends Controller
             $this->validationMessages()
         );
 
-        $validated['status'] = 'nonaktif';
-        $validated['registered_at'] = now()->toDateString();
+        $email = !empty($validated['email'])
+            ? strtolower(trim($validated['email']))
+            : null;
 
-        $validated['member_number'] = $this->generateMemberNumber();
+        $member = DB::transaction(function () use ($validated, $email) {
+            $data = $validated;
+            $data['email'] = $email;
+            $data['status'] = 'nonaktif';
+            $data['registered_at'] = now()->toDateString();
 
-        $email = !empty($validated['email']) ? strtolower(trim($validated['email'])) : null;
+            $user = $email
+                ? User::whereRaw('LOWER(email) = ?', [$email])->lockForUpdate()->first()
+                : null;
 
-        if ($email) {
-            $validated['email'] = $email;
-
-            // Cari apakah akun User sudah ada berdasarkan email
-            $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
-
-            if ($user) {
-                // User sudah ada (misal sebelumnya mendaftar mandiri sebagai guest)
-                // Otomatis ubah role menjadi member (disetujui oleh admin)
-                $wasGuest = ($user->role === 'guest');
-                $user->update([
-                    'name'  => $validated['name'],
-                    'phone' => $validated['phone'] ?? $user->phone,
-                    'role'  => 'member',
-                ]);
-
-                if ($wasGuest) {
-                    try {
-                        NotificationService::userApproved($user);
-                    } catch (\Throwable $e) {
-                        \Log::warning('Gagal kirim notifikasi userApproved: ' . $e->getMessage());
-                    }
-                }
-            } else {
-                // Pre-create akun User dengan role 'member'
-                // Sehingga ketika user login lewat Google dengan email ini, otomatis langsung disetujui
+            // Data manual tetap dibuat admin, tetapi tidak boleh diam-diam
+            // mengubah Guest menjadi Member sebelum verifikasi dan approval.
+            if ($user && $user->role === 'guest') {
+                $data['user_id'] = null;
+            } elseif ($user && $user->role === 'member') {
+                $data['user_id'] = $user->id;
+            } elseif (!$user && $email) {
                 $user = User::create([
-                    'name'     => $validated['name'],
-                    'email'    => $email,
-                    'phone'    => $validated['phone'] ?? null,
-                    'role'     => 'member',
+                    'name' => $data['name'],
+                    'email' => $email,
+                    'phone' => $data['phone'] ?? null,
+                    'role' => 'member',
                     'password' => null,
+                    'email_verified_at' => now(),
                 ]);
+                $data['user_id'] = $user->id;
+            } else {
+                $data['user_id'] = null;
             }
 
-            $validated['user_id'] = $user->id;
+            $existingMemberQuery = Member::query();
 
-            // Cek apakah sudah ada entri Member untuk email atau user_id ini (hindari duplikasi)
-            $existingMember = Member::where('user_id', $user->id)
-                ->orWhereRaw('LOWER(email) = ?', [$email])
-                ->first();
+            if (!empty($data['user_id'])) {
+                $existingMemberQuery->where('user_id', $data['user_id']);
+            } elseif ($email) {
+                $existingMemberQuery->whereNull('user_id')
+                    ->whereRaw('LOWER(email) = ?', [$email]);
+            } else {
+                $existingMemberQuery->whereRaw('1 = 0');
+            }
+
+            $existingMember = $existingMemberQuery->lockForUpdate()->first();
 
             if ($existingMember) {
-                $existingMember->update($validated);
-                $member = $existingMember;
-            } else {
-                $member = Member::forceCreate($validated);
+                unset($data['member_number']);
+                $existingMember->update($data);
+                return $existingMember;
             }
-        } else {
-            $member = Member::forceCreate($validated);
-        }
+
+            $data['member_number'] = $this->generateMemberNumber();
+
+            return Member::forceCreate($data);
+        });
 
         app(MemberStatusService::class)->sync($member);
 
-        return redirect()
-            ->route('members.index')
-            ->with(
-                'success',
-                'Data anggota berhasil ditambahkan.'
-            );
+        return redirect()->route('members.index')
+            ->with('success', 'Data anggota berhasil ditambahkan.');
     }
 
     /**
@@ -295,20 +290,33 @@ class MemberController extends Controller
                 throw new \RuntimeException('Status pendaftaran berubah. Muat ulang daftar pendaftar.');
             }
 
-            $existingMember = Member::where('user_id', $lockedUser->id)->lockForUpdate()->first();
+            $existingMember = Member::where('user_id', $lockedUser->id)
+                ->lockForUpdate()
+                ->first();
 
             if (!$existingMember) {
-                $existingMember = Member::forceCreate([
-                    'user_id' => $lockedUser->id,
+                // Jika admin pernah membuat data Member manual dengan email yang sama,
+                // tautkan hanya pada saat approval eksplisit, bukan saat registrasi.
+                $existingMember = Member::whereNull('user_id')
+                    ->whereRaw('LOWER(email) = ?', [strtolower($lockedUser->email)])
+                    ->lockForUpdate()
+                    ->first();
+            }
+
+            if (!$existingMember) {
+                $existingMember = new Member([
                     'member_number' => $this->generateMemberNumber(),
-                    'name' => $lockedUser->name,
-                    'email' => $lockedUser->email,
-                    'division' => $lockedUser->division ?: 'Anggota',
-                    'phone' => $lockedUser->phone,
-                    'registered_at' => now()->toDateString(),
-                    'status' => 'nonaktif',
                 ]);
             }
+
+            $existingMember->user_id = $lockedUser->id;
+            $existingMember->name = $lockedUser->name;
+            $existingMember->email = $lockedUser->email;
+            $existingMember->division = $lockedUser->division ?: ($existingMember->division ?: 'Anggota');
+            $existingMember->phone = $lockedUser->phone ?: $existingMember->phone;
+            $existingMember->registered_at = $existingMember->registered_at ?: now()->toDateString();
+            $existingMember->status = 'nonaktif';
+            $existingMember->save();
 
             $lockedUser->update(['role' => 'member']);
             app(MemberStatusService::class)->sync($existingMember);
