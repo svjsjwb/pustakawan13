@@ -76,26 +76,15 @@ class MemberController extends Controller
         app(MemberStatusService::class)->syncAll();
 
         $members = Member::with('user')
-            ->orderByRaw("
-                CASE
-                    WHEN user_id IS NOT NULL
-                         AND EXISTS (
-                             SELECT 1
-                             FROM users
-                             WHERE users.id = members.user_id
-                             AND users.role = 'guest'
-                         )
-                    THEN 0
-                    ELSE 1
-                END
-            ")
+            ->whereDoesntHave('user', fn ($query) => $query->where('role', 'guest'))
             ->orderByDesc('id')
             ->get();
 
-        return view(
-            'members.index',
-            compact('members')
-        );
+        $pendingUsers = User::where('role', 'guest')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return view('members.index', compact('members', 'pendingUsers'));
     }
 
     /**
@@ -106,28 +95,17 @@ class MemberController extends Controller
         app(MemberStatusService::class)->syncAll();
 
         $members = Member::with('user')
-            ->orderByRaw("
-                CASE
-                    WHEN user_id IS NOT NULL
-                         AND EXISTS (
-                             SELECT 1
-                             FROM users
-                             WHERE users.id = members.user_id
-                             AND users.role = 'guest'
-                         )
-                    THEN 0
-                    ELSE 1
-                END
-            ")
+            ->whereDoesntHave('user', fn ($query) => $query->where('role', 'guest'))
             ->orderByDesc('id')
+            ->get();
+
+        $pendingUsers = User::where('role', 'guest')
+            ->orderByDesc('created_at')
             ->get();
 
         $openCreateModal = true;
 
-        return view(
-            'members.index',
-            compact('members', 'openCreateModal')
-        );
+        return view('members.index', compact('members', 'pendingUsers', 'openCreateModal'));
     }
 
     /**
@@ -300,99 +278,89 @@ class MemberController extends Controller
      * Status member TIDAK DIUBAH karena status
      * dikelola oleh MemberStatusService.
      */
-    public function approve(Member $member)
+    public function approve(User $user)
     {
-        if (!$member->user) {
-            return back()->with(
-                'error',
-                'Akun pengguna untuk pendaftaran ini tidak ditemukan.'
-            );
+        if ($user->role !== 'guest') {
+            return back()->with('error', 'Hanya akun Guest yang masih menunggu persetujuan yang dapat disetujui.');
         }
 
-        DB::transaction(function () use ($member) {
-            $member->user->update([
-                'role' => 'member',
-            ]);
-            $member->update([
-                'status' => 'aktif',
-            ]);
+        if (!$user->email_verified_at) {
+            return back()->with('error', 'Akun belum memverifikasi email. Persetujuan belum dapat dilakukan.');
+        }
+
+        DB::transaction(function () use ($user) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->role !== 'guest' || !$lockedUser->email_verified_at) {
+                throw new \RuntimeException('Status pendaftaran berubah. Muat ulang daftar pendaftar.');
+            }
+
+            $existingMember = Member::where('user_id', $lockedUser->id)->lockForUpdate()->first();
+
+            if (!$existingMember) {
+                $existingMember = Member::forceCreate([
+                    'user_id' => $lockedUser->id,
+                    'member_number' => $this->generateMemberNumber(),
+                    'name' => $lockedUser->name,
+                    'email' => $lockedUser->email,
+                    'division' => 'Anggota',
+                    'phone' => $lockedUser->phone,
+                    'registered_at' => now()->toDateString(),
+                    'status' => 'nonaktif',
+                ]);
+            }
+
+            $lockedUser->update(['role' => 'member']);
+            app(MemberStatusService::class)->sync($existingMember);
         });
 
-        // Kirim email notifikasi persetujuan akun ke user
-        if ($member->user) {
-            NotificationService::userApproved($member->user);
+        try {
+            NotificationService::userApproved($user);
+        } catch (\Throwable $e) {
+            \Log::warning('Gagal mengirim notifikasi persetujuan anggota.', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
-        return redirect()
-            ->route('members.index')
-            ->with(
-                'success',
-                'Pendaftaran anggota berhasil disetujui.'
-            );
+        return redirect()->route('members.index')->with('success', 'Pendaftaran anggota berhasil disetujui.');
     }
 
     /**
-     * Menolak pendaftaran anggota.
-     *
-     * Pendaftar ditolak secara permanen:
-     * - Member dihapus
-     * - User dihapus
-     *
-     * Dengan begitu email dapat digunakan kembali
-     * untuk melakukan pendaftaran baru.
+     * Menolak pendaftaran Guest tanpa menghapus data Member manual.
      */
-    public function reject(Member $member)
+    public function reject(User $user)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | HANYA GUEST YANG BOLEH DITOLAK
-        |--------------------------------------------------------------------------
-        */
-
-        if ($member->user && $member->user->role !== 'guest') {
-            return back()->with(
-                'error',
-                'Hanya pendaftaran yang masih menunggu persetujuan yang dapat ditolak.'
-            );
+        if ($user->role !== 'guest') {
+            return back()->with('error', 'Hanya akun Guest yang masih menunggu persetujuan yang dapat ditolak.');
         }
 
-        $userName = $member->name ?? $member->user?->name ?? 'Pengguna';
-        $userEmail = $member->email ?? $member->user?->email;
+        $userName = $user->name;
+        $userEmail = $user->email;
 
-        DB::transaction(function () use ($member) {
+        DB::transaction(function () use ($user) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            $user = $member->user;
-
-            /*
-            |--------------------------------------------------------------------------
-            | HAPUS MEMBER
-            |--------------------------------------------------------------------------
-            */
-
-            $member->delete();
-
-            /*
-            |--------------------------------------------------------------------------
-            | HAPUS USER
-            |--------------------------------------------------------------------------
-            */
-
-            if ($user) {
-                $user->delete();
+            if ($lockedUser->role !== 'guest') {
+                throw new \RuntimeException('Status akun berubah. Muat ulang daftar pendaftar.');
             }
+
+            // Tidak menghapus Member berdasarkan email: bisa jadi data manual milik admin.
+            $lockedUser->delete();
         });
 
-        // Kirim email notifikasi penolakan ke email pendaftar
-        if ($userEmail) {
-            NotificationService::userRejected($userName, $userEmail);
+        try {
+            if ($userEmail) {
+                NotificationService::userRejected($userName, $userEmail);
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Gagal mengirim notifikasi penolakan anggota.', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
-        return redirect()
-            ->route('members.index')
-            ->with(
-                'success',
-                'Pendaftaran ditolak. Data anggota dan akun pengguna telah dihapus.'
-            );
+        return redirect()->route('members.index')->with('success', 'Pendaftaran ditolak. Akun Guest telah dihapus.');
     }
 
     /**
