@@ -209,12 +209,12 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     // ANGGOTA
     Route::patch(
-        '/members/{member}/approve',
+        '/members/pending/{user}/approve',
         [MemberController::class, 'approve']
     )->name('members.approve');
 
     Route::delete(
-        '/members/{member}/reject',
+        '/members/pending/{user}/reject',
         [MemberController::class, 'reject']
     )->name('members.reject');
 
