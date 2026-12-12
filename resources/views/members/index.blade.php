@@ -102,6 +102,67 @@
         @endif
 
 
+        @if ($pendingUsers->isNotEmpty())
+            <section class="member-card" style="margin-bottom: 24px;">
+                <div class="member-content-card">
+                    <h2 style="margin: 0 0 6px;">Pendaftaran Menunggu Persetujuan</h2>
+                    <p style="margin: 0 0 18px; color: #64748b;">
+                        {{ $pendingUsers->count() }} akun Guest menunggu pemeriksaan admin.
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NO</th>
+                                    <th>NAMA</th>
+                                    <th>EMAIL</th>
+                                    <th>VERIFIKASI EMAIL</th>
+                                    <th>TANGGAL DAFTAR</th>
+                                    <th>AKSI</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($pendingUsers as $pendingUser)
+                                    <tr>
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td><strong>{{ $pendingUser->name }}</strong></td>
+                                        <td>{{ $pendingUser->email }}</td>
+                                        <td>
+                                            @if ($pendingUser->email_verified_at)
+                                                <span class="status-active">Terverifikasi</span>
+                                            @else
+                                                <span class="status-inactive">Belum verifikasi</span>
+                                            @endif
+                                        </td>
+                                        <td>{{ $pendingUser->created_at?->format('d-m-Y H:i') ?? '-' }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                @if ($pendingUser->email_verified_at)
+                                                    <form action="{{ route('members.approve', $pendingUser->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="btn-approve" onclick="return confirm('Setujui pendaftaran {{ addslashes($pendingUser->name) }}?')">Setuju</button>
+                                                    </form>
+                                                @else
+                                                    <button type="button" class="btn-approve" disabled title="Email harus diverifikasi terlebih dahulu" style="opacity:.45; cursor:not-allowed;">Setuju</button>
+                                                @endif
+                                                <form action="{{ route('members.reject', $pendingUser->id) }}" method="POST" style="display:inline;"
+                                                    onsubmit="return confirm('Tolak pendaftaran akun ini? Data Member manual tidak akan dihapus.')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn-reject">Tolak</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        @endif
+
         {{-- =====================================================
     MEMBER CONTENT CARD
 ====================================================== --}}
