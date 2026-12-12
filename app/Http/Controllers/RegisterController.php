@@ -65,6 +65,16 @@ class RegisterController extends Controller
             'role' => 'guest',
         ]);
 
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $mailException) {
+            Log::warning('Email verifikasi pendaftaran gagal dikirim.', [
+                'user_id' => $user->id,
+                'recipient' => $user->email,
+                'error' => $mailException->getMessage(),
+            ]);
+        }
+
         /*
         |--------------------------------------------------------------------------
         | EMAIL SAMBUTAN & NOTIFIKASI
