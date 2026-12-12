@@ -87,6 +87,15 @@ Route::middleware('guest')->group(function () {
         ->name('google.complete.store');
 });
 
+// Verifikasi email pendaftar Guest melalui tautan bertanda tangan.
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
+Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('verification.send');
+
 // Logout (butuh autentikasi)
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
