@@ -303,7 +303,7 @@ class MemberController extends Controller
                     'member_number' => $this->generateMemberNumber(),
                     'name' => $lockedUser->name,
                     'email' => $lockedUser->email,
-                    'division' => 'Anggota',
+                    'division' => $lockedUser->division ?: 'Anggota',
                     'phone' => $lockedUser->phone,
                     'registered_at' => now()->toDateString(),
                     'status' => 'nonaktif',
