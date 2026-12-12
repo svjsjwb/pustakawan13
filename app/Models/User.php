@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'role',
         'phone',
+        'division',
         'google_id',
         'theme',
         'layout_density',
