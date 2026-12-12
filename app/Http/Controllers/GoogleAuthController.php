@@ -223,15 +223,18 @@ class GoogleAuthController extends Controller
         }
 
         $user = DB::transaction(function () use ($googleRegistration, $validated) {
-            return User::create([
+            $user = User::create([
                 'name' => $validated['name'],
                 'email' => strtolower($googleRegistration['email']),
                 'division' => $validated['division'],
                 'google_id' => $googleRegistration['google_id'],
-                'email_verified_at' => now(),
                 'password' => null,
                 'role' => 'guest',
             ]);
+
+            $user->forceFill(['email_verified_at' => now()])->save();
+
+            return $user;
         });
 
         session()->forget('google_registration');
