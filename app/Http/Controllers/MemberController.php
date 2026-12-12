@@ -209,58 +209,60 @@ class MemberController extends Controller
      *
      * Status TIDAK berasal dari form.
      */
-    public function update(
-        Request $request,
-        Member $member
-    ) {
+    public function update(Request $request, Member $member)
+    {
         $validated = $request->validate(
             $this->validationRules(),
             $this->validationMessages()
         );
 
-        $email = !empty($validated['email']) ? strtolower(trim($validated['email'])) : null;
+        $email = !empty($validated['email'])
+            ? strtolower(trim($validated['email']))
+            : null;
 
-        if ($email) {
-            $validated['email'] = $email;
+        DB::transaction(function () use ($validated, $email, $member) {
+            $data = $validated;
+            $data['email'] = $email;
 
-            if ($member->user) {
+            if ($member->user && $member->user->role === 'member') {
                 $member->user->update([
-                    'name'  => $validated['name'],
+                    'name' => $data['name'],
                     'email' => $email,
-                    'phone' => $validated['phone'] ?? $member->user->phone,
-                    'role'  => 'member',
+                    'phone' => $data['phone'] ?? $member->user->phone,
+                    'division' => $data['division'],
                 ]);
-            } else {
-                $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
-                if ($user) {
-                    $user->update([
-                        'name'  => $validated['name'],
-                        'phone' => $validated['phone'] ?? $user->phone,
-                        'role'  => 'member',
-                    ]);
-                } else {
-                    $user = User::create([
-                        'name'     => $validated['name'],
-                        'email'    => $email,
-                        'phone'    => $validated['phone'] ?? null,
-                        'role'     => 'member',
+                $data['user_id'] = $member->user->id;
+            } elseif ($email) {
+                $matchingUser = User::whereRaw('LOWER(email) = ?', [$email])
+                    ->lockForUpdate()
+                    ->first();
+
+                // Jangan menautkan atau menaikkan role Guest/Admin lewat form edit Member.
+                if (!$matchingUser) {
+                    $matchingUser = User::create([
+                        'name' => $data['name'],
+                        'email' => $email,
+                        'phone' => $data['phone'] ?? null,
+                        'division' => $data['division'],
+                        'role' => 'member',
                         'password' => null,
+                        'email_verified_at' => now(),
                     ]);
+                    $data['user_id'] = $matchingUser->id;
+                } else {
+                    $data['user_id'] = null;
                 }
-                $validated['user_id'] = $user->id;
+            } else {
+                $data['user_id'] = null;
             }
-        }
 
-        $member->update($validated);
+            $member->update($data);
+        });
 
-        app(MemberStatusService::class)->sync($member);
+        app(MemberStatusService::class)->sync($member->fresh());
 
-        return redirect()
-            ->route('members.index')
-            ->with(
-                'success',
-                'Data karyawan berhasil diperbarui.'
-            );
+        return redirect()->route('members.index')
+            ->with('success', 'Data anggota berhasil diperbarui.');
     }
 
     /**
