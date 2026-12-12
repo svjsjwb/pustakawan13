@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-  $book = $borrowing->details->first()?->book;
+  $book = $borrowing->detail?->book;
   $bookTitle = $book?->judul_buku ?? 'Koleksi Perpustakaan';
   $author = $book?->penulis ?? '-';
   $borrowDate = $borrowing->borrowed_at ? \Carbon\Carbon::parse($borrowing->borrowed_at)->translatedFormat('d F Y') : now()->translatedFormat('d F Y');

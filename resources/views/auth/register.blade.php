@@ -207,6 +207,134 @@
         #register-curtain .curtain-glow {
             display: none;
         }
+
+        /* ============================================================
+           RESPONSIVE LAYOUT FIX
+           Konten menentukan tinggi halaman; jangan kunci viewport dan
+           jangan potong form dengan overflow:hidden.
+           ============================================================ */
+        html,
+        body {
+            height: auto !important;
+            min-height: 100% !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            overscroll-behavior-y: auto !important;
+        }
+
+        .login-page {
+            height: auto !important;
+            min-height: 100vh !important;
+            min-height: 100dvh !important;
+            overflow: visible !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            flex: 0 0 auto;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+        }
+
+        .login-panel {
+            min-width: 0;
+        }
+
+        .login-card {
+            width: 100%;
+            min-width: 0;
+        }
+
+        @media (min-width: 901px) {
+            .login-container {
+                width: min(1040px, 92vw);
+                grid-template-columns: minmax(0, 1fr) minmax(390px, 405px);
+            }
+
+            .login-intro {
+                display: flex !important;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .login-page {
+                padding: clamp(14px, 3.5vw, 24px) !important;
+            }
+
+            .login-container {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) !important;
+                width: min(100%, 500px) !important;
+                max-width: 500px !important;
+                min-height: 0 !important;
+                border-radius: 22px;
+            }
+
+            .login-intro {
+                display: none !important;
+            }
+
+            .login-panel {
+                width: 100%;
+                padding: clamp(22px, 5vw, 38px) clamp(18px, 5vw, 32px) !important;
+                border-left: 0 !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-page {
+                padding: max(12px, env(safe-area-inset-top))
+                         max(10px, env(safe-area-inset-right))
+                         max(12px, env(safe-area-inset-bottom))
+                         max(10px, env(safe-area-inset-left)) !important;
+            }
+
+            .login-container {
+                width: 100% !important;
+                max-width: 420px !important;
+                border-radius: 18px !important;
+            }
+
+            .login-panel {
+                padding: 24px 18px !important;
+            }
+
+            .login-header h2 {
+                font-size: 24px !important;
+            }
+
+            .form-group {
+                margin-bottom: 10px !important;
+            }
+
+            .input-wrapper {
+                min-width: 0;
+            }
+
+            .login-form input,
+            .login-form select,
+            .login-form textarea,
+            .division-select-trigger {
+                font-size: 16px !important;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .login-panel {
+                padding: 20px 14px !important;
+            }
+
+            .login-header h2 {
+                font-size: 22px !important;
+            }
+
+            .login-divider {
+                gap: 8px;
+            }
+        }
     </style>
 </head>
 
@@ -471,7 +599,7 @@
     </main>
 
     {{-- PASSWORD TOGGLE SCRIPT --}}
-    <script>
+    <script nonce="{{ $cspNonce }}">
         function setupPasswordToggle(inputId, buttonId) {
 
             const input = document.getElementById(inputId);
@@ -497,7 +625,7 @@
         setupPasswordToggle('password_confirmation', 'confirmPasswordToggle');
     </script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             var select = document.getElementById('division');
             var wrapper = select && select.closest('.input-wrapper');
@@ -669,8 +797,8 @@
         })();
     </script>
 
-    <script src="{{ asset('js/gsap.min.js') }}"></script>
-    <script>
+    <script src="{{ asset('js/gsap.min.js') }}" nonce="{{ $cspNonce }}"></script>
+    <script nonce="{{ $cspNonce }}">
     /* ============================================================
        REGISTER PAGE TRANSITION
        Curtain hanya aktif jika user benar-benar berasal dari Landing/Login
@@ -824,7 +952,7 @@
 
 
     {{-- CAROUSEL SCRIPT --}}
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             var slides = [
                 {
@@ -976,7 +1104,7 @@
         })();
     </script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             var background = document.querySelector('.login-background');
             if (!background) return;

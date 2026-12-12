@@ -38,8 +38,8 @@ class BorrowingDueWarningNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
-        $firstDetail = $this->borrowing->details->first();
-        $bookTitle = $firstDetail?->book?->judul_buku ?: 'Buku Perpustakaan';
+        $detail = $this->borrowing->detail;
+        $bookTitle = $detail?->book?->judul_buku ?: 'Buku Perpustakaan';
         $dueFormatted = Carbon::parse($this->borrowing->due_at)->translatedFormat('d M Y');
 
         return [

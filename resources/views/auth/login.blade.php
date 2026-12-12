@@ -13,6 +13,38 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Cross-document transition: harus ada di halaman tujuan juga */
+        @view-transition {
+            navigation: auto;
+        }
+
+        ::view-transition-old(root) {
+            animation: pageFadeOut 450ms ease-in both;
+        }
+
+        ::view-transition-new(root) {
+            animation: pageFadeIn 450ms ease-out both;
+        }
+
+        @keyframes pageFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-old(root),
+            ::view-transition-new(root) {
+                animation: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -119,7 +151,7 @@
                                 <input id="password" type="password" name="password" placeholder="Masukkan password"
                                     required autocomplete="current-password">
                                 <button type="button" class="password-toggle" id="togglePassword"
-                                    aria-label="Tampilkan atau sembunyikan password" onclick="togglePwd()">
+                                    aria-label="Tampilkan atau sembunyikan password">
                                     <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -192,7 +224,7 @@
     </div>
 
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function() {
             var loginForm = document.getElementById('loginForm');
             var loginResponse = document.getElementById('loginTurnstileResponse');
@@ -302,7 +334,7 @@
         })();
     </script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function() {
             var body = document.body;
 
@@ -332,7 +364,7 @@
         })();
     </script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         function togglePwd() {
             var input = document.getElementById('password');
             var icon = document.getElementById('eyeIcon');
@@ -345,9 +377,11 @@
                 icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
             }
         }
+
+        document.getElementById('togglePassword').addEventListener('click', togglePwd);
     </script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         /* ── Login Intro Carousel (Interactive Indicators + Slide+Fade) ── */
         (function() {
             function renderSlide(element, slide) {
@@ -386,18 +420,6 @@
                 document.getElementById('carousel-slide-b')
             ];
             if (!slidesEl[0] || !slidesEl[1]) return;
-
-            try {
-                var isFromLanding = sessionStorage.getItem('canva_trans_from_landing') === 'true';
-                sessionStorage.removeItem('canva_trans_from_landing');
-
-                if (isFromLanding) {
-                    slidesEl[0].innerHTML = '<h1>' + slides[0].title + '</h1><p>' + slides[0].desc + '</p>';
-                    slidesEl[1].innerHTML = '';
-                }
-            } catch (e) {
-                // Ignore storage issues; keep the default slide state.
-            }
 
             var dots = document.querySelectorAll('.intro-decoration span');
             var current = 0;
@@ -518,83 +540,7 @@
         })();
     </script>
 
-    <script src="{{ asset('js/gsap.min.js') }}"></script>
-    <script>
-        /* ── CANVA PRESENTATION: SLIDE + FADE LOGIN REVEAL (350–500 ms) ── */
-        (function() {
-            'use strict';
-
-            // Periksa apakah navigasi berasal dari Landing Page (penanda sementara sekali pakai)
-            var isFromLanding = false;
-            try {
-                isFromLanding = sessionStorage.getItem('canva_trans_from_landing') === 'true';
-                // Hapus seketika agar saat refresh / URL langsung tidak memutar animasi ulang
-                sessionStorage.removeItem('canva_trans_from_landing');
-            } catch (e) {
-                isFromLanding = false;
-            }
-
-            // Jika bukan dari Landing Page, refresh, URL langsung, atau reduced motion: tampilkan normal langsung tanpa animasi
-            var isReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!isFromLanding || isReducedMotion || typeof gsap === 'undefined') {
-                return;
-            }
-
-            var loginIntro = document.querySelector('.login-intro');
-            var loginCard = document.querySelector('.login-card');
-            var isMobile = window.innerWidth <= 900;
-            var introVisible = loginIntro && window.getComputedStyle(loginIntro).display !== 'none';
-
-            function runSlideFadeEntrance() {
-                var tl = gsap.timeline({
-                    defaults: {
-                        ease: 'power2.out',
-                        force3D: true
-                    },
-                    onComplete: function() {
-                        gsap.set([loginIntro, loginCard].filter(Boolean), {
-                            clearProps: 'transform,opacity,willChange'
-                        });
-                    }
-                });
-
-                // Panel informasi transparan di kiri: muncul secara bertahap (slide horizontal + fade-in, 350–500 ms)
-                if (introVisible) {
-                    tl.fromTo(loginIntro, {
-                        opacity: 0,
-                        x: -24
-                    }, {
-                        opacity: 1,
-                        x: 0,
-                        duration: 0.46
-                    }, 0);
-                }
-
-                // Form login putih di kanan: muncul dengan opacity dan pergeseran horizontal sangat ringan (350–500 ms)
-                // Stagger pendek antara panel kiri dan form kanan
-                if (loginCard) {
-                    tl.fromTo(loginCard, {
-                        opacity: 0,
-                        x: isMobile ? 0 : 20,
-                        y: isMobile ? 16 : 0
-                    }, {
-                        opacity: 1,
-                        x: 0,
-                        y: 0,
-                        duration: 0.46
-                    }, 0.06);
-                }
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', runSlideFadeEntrance);
-            } else {
-                requestAnimationFrame(runSlideFadeEntrance);
-            }
-        })();
-    </script>
-
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function() {
             var background = document.querySelector('.login-background');
             if (!background) return;
