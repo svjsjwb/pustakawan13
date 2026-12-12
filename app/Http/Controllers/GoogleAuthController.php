@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\WelcomeMail;
-use App\Models\Member;
 use App\Models\User;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
@@ -11,40 +9,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Support\Facades\Hash;
 
 class GoogleAuthController extends Controller
 {
-    private function generateMemberNumber(): string
-    {
-        $lastNumber = Member::where('member_number', 'like', 'MBR-%')
-            ->orderByDesc('id')
-            ->value('member_number');
-
-        if ($lastNumber && preg_match('/^MBR-(\d+)$/', $lastNumber, $matches)) {
-            $nextNumber = ((int) $matches[1]) + 1;
-        } else {
-            $nextNumber = 1;
-        }
-
-        do {
-            $memberNumber = 'MBR-' . str_pad(
-                (string) $nextNumber,
-                6,
-                '0',
-                STR_PAD_LEFT
-            );
-
-            $nextNumber++;
-        } while (
-            Member::where('member_number', $memberNumber)->exists()
-        );
-
-        return $memberNumber;
-    }
-
     /**
      * Membuat instance driver Google Socialite dengan CA bundle lokal jika tersedia.
      */
