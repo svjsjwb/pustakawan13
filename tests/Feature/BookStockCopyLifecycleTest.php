@@ -87,7 +87,7 @@ class BookStockCopyLifecycleTest extends TestCase
         self::assertNotNull($reservation->borrowing_id);
         self::assertSame('borrowed', $copy->fresh()->status);
         self::assertSame(0, (int) $book->fresh()->stok);
-        self::assertDatabaseHas('borrowing_details', [
+        $this->assertDatabaseHas('borrowing_details', [
             'borrowing_id' => $reservation->borrowing_id,
             'book_copy_id' => $copy->id,
             'book_id' => $book->id,
@@ -118,6 +118,40 @@ class BookStockCopyLifecycleTest extends TestCase
         self::assertSame(1, (int) $book->fresh()->stok);
         self::assertSame(1, $book->copies()->where('status', 'available')->count());
         self::assertSame(0, Borrowing::where('member_id', $account['member']->id)->count());
+    }
+
+    public function test_deleting_approved_reservation_does_not_restore_stock_while_borrowing_is_active(): void
+    {
+        $account = $this->makeMemberAccount('delete-approved');
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => Str::uuid() . '@stock-test.example',
+        ]);
+        $book = $this->makeBook(0);
+        $copy = $this->makeCopy($book, 'c.1', 'reserved');
+        $reservation = $this->makeReservation($account, $book, $copy);
+
+        $this->actingAs($admin)
+            ->patch(route('reservations.updateStatus', $reservation->id), [
+                'status' => 'disetujui',
+            ])
+            ->assertRedirect(route('reservations.index'));
+
+        $reservation->refresh();
+        $borrowingId = $reservation->borrowing_id;
+        self::assertNotNull($borrowingId);
+
+        $this->actingAs($admin)
+            ->delete(route('reservations.destroy', $reservation->id))
+            ->assertRedirect(route('reservations.index'));
+
+        $this->assertDatabaseMissing('reservations', ['id' => $reservation->id]);
+        self::assertSame(0, (int) $book->fresh()->stok);
+        self::assertSame('borrowed', $copy->fresh()->status);
+        $this->assertDatabaseHas('borrowings', [
+            'id' => $borrowingId,
+            'status' => 'dipinjam',
+        ]);
     }
 
     /** @return array{user: User, member: Member} */
