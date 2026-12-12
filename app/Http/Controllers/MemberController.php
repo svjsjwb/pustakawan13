@@ -306,9 +306,8 @@ class MemberController extends Controller
             }
 
             if (!$existingMember) {
-                $existingMember = new Member([
-                    'member_number' => $this->generateMemberNumber(),
-                ]);
+                $existingMember = new Member();
+                $existingMember->member_number = $this->generateMemberNumber();
             }
 
             $existingMember->user_id = $lockedUser->id;
