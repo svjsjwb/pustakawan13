@@ -302,7 +302,7 @@ class CirculationController extends Controller
             // Tandai transaksi peminjaman telah selesai.
             $lockedBorrowing->update([
                 'returned_at' => now()->toDateString(),
-                'status' => 'selesai',
+                'status' => 'dikembalikan',
             ]);
 
             // Sinkronisasi status anggota.
