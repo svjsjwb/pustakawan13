@@ -257,7 +257,7 @@ class CirculationController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedBorrowing->status === 'dikembalikan') {
+            if (in_array($lockedBorrowing->status, ['dikembalikan', 'selesai'], true)) {
                 abort(422, 'Peminjaman ini sudah dikembalikan.');
             }
 
