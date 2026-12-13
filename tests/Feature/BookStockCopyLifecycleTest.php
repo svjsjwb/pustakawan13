@@ -145,7 +145,7 @@ class BookStockCopyLifecycleTest extends TestCase
             ->assertRedirect(route('borrowings.index'));
 
         self::assertSame('disetujui', $reservation->fresh()->status);
-        self::assertSame('selesai', $borrowing->fresh()->status);
+        self::assertSame('dikembalikan', $borrowing->fresh()->status);
         self::assertNotNull($borrowing->fresh()->returned_at);
         self::assertSame('available', $copy->fresh()->status);
         self::assertSame(1, (int) $book->fresh()->stok);
