@@ -55,38 +55,37 @@ class UserReservationController extends Controller
                 ->orderByDesc('created_at')
                 ->get();
 
-            // Hitungan status untuk tab / badge
-            $allRes = Reservation::where('member_id', $member->id)->get();
+            // Hitungan status untuk tab / badge menggunakan agregasi SQL.
+            // Menghindari mengambil seluruh model reservasi hanya untuk menghitung jumlahnya.
+            $counts = Reservation::where('member_id', $member->id)
+                ->selectRaw(
+                    'COUNT(*) as semua,
+                    COALESCE(SUM(CASE WHEN status IN (?, ?, ?) THEN 1 ELSE 0 END), 0) as aktif,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as menunggu,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as disetujui,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as siap_diambil,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as ditolak,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as dibatalkan',
+                    [
+                        'menunggu',
+                        'disetujui',
+                        'siap_diambil',
+                        'menunggu',
+                        'disetujui',
+                        'siap_diambil',
+                        'ditolak',
+                        'dibatalkan',
+                    ]
+                )
+                ->first();
 
-            $statusCounts['semua'] = $allRes->count();
-
-            $statusCounts['aktif'] = $allRes
-                ->whereIn('status', [
-                    'menunggu',
-                    'disetujui',
-                    'siap_diambil'
-                ])
-                ->count();
-
-            $statusCounts['menunggu'] = $allRes
-                ->where('status', 'menunggu')
-                ->count();
-
-            $statusCounts['disetujui'] = $allRes
-                ->where('status', 'disetujui')
-                ->count();
-
-            $statusCounts['siap_diambil'] = $allRes
-                ->where('status', 'siap_diambil')
-                ->count();
-
-            $statusCounts['ditolak'] = $allRes
-                ->where('status', 'ditolak')
-                ->count();
-
-            $statusCounts['dibatalkan'] = $allRes
-                ->where('status', 'dibatalkan')
-                ->count();
+            $statusCounts['semua'] = (int) $counts->semua;
+            $statusCounts['aktif'] = (int) $counts->aktif;
+            $statusCounts['menunggu'] = (int) $counts->menunggu;
+            $statusCounts['disetujui'] = (int) $counts->disetujui;
+            $statusCounts['siap_diambil'] = (int) $counts->siap_diambil;
+            $statusCounts['ditolak'] = (int) $counts->ditolak;
+            $statusCounts['dibatalkan'] = (int) $counts->dibatalkan;
         }
 
         return view(
