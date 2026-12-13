@@ -120,9 +120,9 @@ class BookStockCopyLifecycleTest extends TestCase
         self::assertSame(0, Borrowing::where('member_id', $account['member']->id)->count());
     }
 
-    public function test_deleting_approved_reservation_does_not_restore_stock_while_borrowing_is_active(): void
+    public function test_returning_book_from_approved_reservation_keeps_reservation_approved_and_restores_stock_once(): void
     {
-        $account = $this->makeMemberAccount('delete-approved');
+        $account = $this->makeMemberAccount('return-approved');
         $admin = User::factory()->create([
             'role' => 'admin',
             'email' => Str::uuid() . '@stock-test.example',
@@ -138,20 +138,23 @@ class BookStockCopyLifecycleTest extends TestCase
             ->assertRedirect(route('reservations.index'));
 
         $reservation->refresh();
-        $borrowingId = $reservation->borrowing_id;
-        self::assertNotNull($borrowingId);
+        $borrowing = Borrowing::findOrFail($reservation->borrowing_id);
 
         $this->actingAs($admin)
-            ->delete(route('reservations.destroy', $reservation->id))
-            ->assertRedirect(route('reservations.index'));
+            ->patch(route('borrowings.return', $borrowing->id))
+            ->assertRedirect(route('borrowings.index'));
 
-        $this->assertDatabaseMissing('reservations', ['id' => $reservation->id]);
-        self::assertSame(0, (int) $book->fresh()->stok);
-        self::assertSame('borrowed', $copy->fresh()->status);
-        $this->assertDatabaseHas('borrowings', [
-            'id' => $borrowingId,
-            'status' => 'dipinjam',
-        ]);
+        self::assertSame('disetujui', $reservation->fresh()->status);
+        self::assertSame('selesai', $borrowing->fresh()->status);
+        self::assertNotNull($borrowing->fresh()->returned_at);
+        self::assertSame('available', $copy->fresh()->status);
+        self::assertSame(1, (int) $book->fresh()->stok);
+
+        $this->actingAs($admin)
+            ->patch(route('borrowings.return', $borrowing->id))
+            ->assertStatus(422);
+
+        self::assertSame(1, (int) $book->fresh()->stok);
     }
 
     /** @return array{user: User, member: Member} */
