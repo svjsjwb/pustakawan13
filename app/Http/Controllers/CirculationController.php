@@ -257,7 +257,7 @@ class CirculationController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedBorrowing->status === 'dikembalikan') {
+            if (in_array($lockedBorrowing->status, ['dikembalikan', 'selesai'], true)) {
                 abort(422, 'Peminjaman ini sudah dikembalikan.');
             }
 
@@ -299,10 +299,10 @@ class CirculationController extends Controller
                 $book->increment('stok', $detail->quantity ?? 1);
             }
 
-            // Tandai peminjaman sudah dikembalikan.
+            // Tandai transaksi peminjaman telah selesai.
             $lockedBorrowing->update([
                 'returned_at' => now()->toDateString(),
-                'status' => 'dikembalikan',
+                'status' => 'selesai',
             ]);
 
             // Sinkronisasi status anggota.
