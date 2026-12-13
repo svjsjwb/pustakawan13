@@ -299,7 +299,7 @@ class CirculationController extends Controller
                 $book->increment('stok', $detail->quantity ?? 1);
             }
 
-            // Tandai transaksi peminjaman telah selesai.
+            // Tandai peminjaman sudah dikembalikan.
             $lockedBorrowing->update([
                 'returned_at' => now()->toDateString(),
                 'status' => 'dikembalikan',
