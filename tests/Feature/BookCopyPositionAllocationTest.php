@@ -79,6 +79,70 @@ class BookCopyPositionAllocationTest extends TestCase
         ], $this->findPosition($shelf->id));
     }
 
+    public function test_allocator_moves_to_back_after_front_positions_are_occupied(): void
+    {
+        $shelf = $this->makeShelf();
+        $book = $this->makeBook();
+
+        $copyNumber = 1;
+
+        foreach (range(1, 3) as $row) {
+            foreach (range(1, 30) as $column) {
+                $this->makeCopy(
+                    $book,
+                    $shelf,
+                    1,
+                    'front',
+                    $row,
+                    $column,
+                    'c.' . $copyNumber
+                );
+
+                $copyNumber++;
+            }
+        }
+
+        self::assertSame([
+            'section' => 1,
+            'side' => 'back',
+            'row' => 1,
+            'column' => 1,
+        ], $this->findPosition($shelf->id));
+    }
+
+    public function test_allocator_moves_to_section_two_after_section_one_is_full(): void
+    {
+        $shelf = $this->makeShelf();
+        $book = $this->makeBook();
+
+        $copyNumber = 1;
+
+        foreach (['front', 'back'] as $side) {
+            foreach (range(1, 3) as $row) {
+                foreach (range(1, 30) as $column) {
+                    $this->makeCopy(
+                        $book,
+                        $shelf,
+                        1,
+                        $side,
+                        $row,
+                        $column,
+                        'c.' . $copyNumber
+                    );
+
+                    $copyNumber++;
+                }
+            }
+        }
+
+        self::assertSame([
+            'section' => 2,
+            'side' => 'front',
+            'row' => 1,
+            'column' => 1,
+        ], $this->findPosition($shelf->id));
+    }
+
     public function test_full_shelf_returns_null_after_all_360_positions_are_occupied(): void
     {
         $shelf = $this->makeShelf();
