@@ -45,6 +45,8 @@
 
 .catalog-mobile-filter-trigger { display: none; }
 .catalog-mobile-filter-overlay { display: none; }
+/* Mobile-only active-filter summary must never leak into desktop layout. */
+.mobile-active-filter-summary { display: none; }
 @media (max-width: 767px) {
     .catalog-mobile-filter-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px !important; padding: 0 13px; border: 1px solid #cbded8; border-radius: 11px; background: #fff; color: #15554d; font: 600 12px/1 'Inter', sans-serif; cursor: pointer; white-space: nowrap; }
     .catalog-mobile-filter-trigger svg { width: 16px; height: 16px; }
