@@ -52,7 +52,7 @@ class SecurityHeaders
         // Pelanggaran akan terlihat di DevTools Console tanpa memblokir resource.
         // Daftar origin ini mengikuti dependensi eksternal yang sudah teridentifikasi
         // pada Blade; inventaris connect-src dan resource lain masih perlu diuji.
-        $reportOnlyCsp = implode(' ', [
+        $reportOnlyCsp = implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
             "object-src 'none'",
