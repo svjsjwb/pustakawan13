@@ -39,14 +39,38 @@ class SecurityHeaders
             );
         }
 
-        // Kebijakan CSP lama dipertahankan sementara
-        // agar tidak mengganggu script dan fitur yang sudah berjalan.
+        // Kebijakan CSP enforced lama dipertahankan sementara agar perubahan
+        // tahap audit tidak memblokir script dan fitur yang sudah berjalan.
         if (!$response->headers->has('Content-Security-Policy')) {
             $response->headers->set(
                 'Content-Security-Policy',
                 "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; img-src 'self' data: blob: https:; font-src 'self' https: data:; frame-ancestors 'self'; base-uri 'self';"
             );
         }
+
+        // CSP ketat dijalankan dalam mode Report-Only terlebih dahulu.
+        // Pelanggaran akan terlihat di DevTools Console tanpa memblokir resource.
+        // Daftar origin ini mengikuti dependensi eksternal yang sudah teridentifikasi
+        // pada Blade; inventaris connect-src dan resource lain masih perlu diuji.
+        $reportOnlyCsp = implode(' ', [
+            "default-src 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'self'",
+            "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://npmcdn.com",
+            "script-src-attr 'none'",
+            "style-src 'self' 'nonce-{$nonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+            "style-src-attr 'none'",
+            "img-src 'self' data: blob: https:",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+            "connect-src 'self' https: wss:",
+            "frame-src https://challenges.cloudflare.com",
+        ]);
+
+        $response->headers->set(
+            'Content-Security-Policy-Report-Only',
+            $reportOnlyCsp
+        );
 
         return $response;
     }
