@@ -180,7 +180,7 @@
 @endif
 
 @auth
-<script>
+<script nonce="{{ $cspNonce }}">
 document.addEventListener('DOMContentLoaded', function () {
     // ── Notification Bell ────────────────────────────────────────────────────
     const btn = document.getElementById('navNotifBtn');
