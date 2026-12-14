@@ -2291,7 +2291,8 @@ main.catalog-book-detail-pending {
     .catalog-meta-controls #btnResetFilters { align-self: center; margin: 0 !important; }
     .catalog-content-override .saas-card-badges { align-items: center; flex-wrap: nowrap; }
     .catalog-content-override .saas-card-badge {
-        flex: 0 1 96px; width: 96px !important; max-width: calc(100% - 62px);
+        /* Let the marquee script set the available width beside the stock badge. */
+        flex: 0 1 auto; width: auto; max-width: calc(100% - 62px);
     }
     .catalog-content-override .saas-stock-badge {
         display: inline-flex; flex: 0 0 52px; width: 52px; min-width: 52px; max-width: 52px;
