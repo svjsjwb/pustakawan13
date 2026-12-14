@@ -235,7 +235,7 @@
     </div>{{-- /#shopeeActivityPopupOverlay --}}
 
     {{-- Data aktivitas untuk carousel JS --}}
-    <script>
+    <script nonce="{{ $cspNonce }}">
         window.__SHOPEE_ACTIVITIES__ = {!! json_encode($encodedActivities) !!};
         let shopeePopupScrollLock = null;
 
