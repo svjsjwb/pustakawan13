@@ -4,6 +4,11 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <style nonce="{{ $cspNonce }}">
+        @foreach ($chart7Days as $index => $item)
+            .chart-bar-value-{{ $index }} { height: {{ max(0, min(100, (float) $item['height'])) }}%; }
+        @endforeach
+    </style>
 @endpush
 
 @section('content')
@@ -329,7 +334,7 @@
                                     </div>
 
 
-                                    <div class="chart-bar" style="height: {{ $item['height'] }}%;">
+                                    <div class="chart-bar chart-bar-value-{{ $loop->index }}">
                                     </div>
 
 
@@ -617,7 +622,7 @@
                 <div class="activity-panel-actions">
 
                     {{-- TAMBAH AKTIVITAS --}}
-                    <a href="#" class="panel-link" id="btnAddActivity" onclick="return false;">
+                    <a href="#" class="panel-link" id="btnAddActivity" aria-haspopup="dialog">
 
                         + Tambah Aktivitas
 
@@ -799,7 +804,7 @@
 
                     <div class="dashboard-table-row">
 
-                        <div style="grid-column:1/-1;text-align:center;">
+                        <div class="dashboard-table-empty">
 
                             Belum ada reservasi.
 
@@ -911,7 +916,7 @@
 
 
     @push('scripts')
-        <script>
+        <script nonce="{{ $cspNonce }}">
             (function() {
 
                 const modal =
