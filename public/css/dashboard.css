@@ -2487,3 +2487,9 @@ textarea.activity-form-input {
     }
 
 }
+
+/* Empty reservation state (CSP-safe replacement for inline styles) */
+.dashboard-table-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+}
