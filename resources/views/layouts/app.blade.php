@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="{{ asset('css/activity-popup.css') }}">
 
     {{-- Admin pages keep the default light theme; user theme preference is separate. --}}
-    <script>
+    <script nonce="{{ $cspNonce }}">
         document.documentElement.removeAttribute('data-theme');
         document.documentElement.removeAttribute('data-density');
     </script>
@@ -89,7 +89,7 @@
      PROTECTED PAGE
 ====================================================== --}}
 
-<script>
+<script nonce="{{ $cspNonce }}">
 
 window.addEventListener('pageshow', function (event) {
 
