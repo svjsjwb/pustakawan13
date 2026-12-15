@@ -27,7 +27,7 @@ jobs:
 - parameters:
     reportDescription: ''
     reportDir: /zap/wrk/
-    reportFile: zap-baseline.html
+    reportFile: zap-report-xss.html
     reportTitle: ZAP Scanning Report
     template: traditional-html
   type: report
