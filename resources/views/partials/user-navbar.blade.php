@@ -1,7 +1,7 @@
 <header class="eg-navbar">
     <div class="eg-navbar-inner">
         {{-- Brand Logo Left --}}
-        <a href="{{ route('user.home') }}" class="eg-brand">
+        <a href="{{ route('dashboard') }}" class="eg-brand">
             <img src="{{ asset('images/logo-ts-white.png') }}" alt="Logo Tiga Serangkai" class="eg-brand-badge">
             <div class="eg-brand-text">
                 <span class="title">PERPUSTAKAAN TIGA SERANGKAI</span>
@@ -24,7 +24,7 @@
             </li>
             <li>
                 <a href="{{ route('borrowings.index') }}"
-                    class="eg-nav-link {{ request()->routeIs('borrowings.index', 'user.borrowings', 'user.loans') ? 'active' : '' }}">
+                    class="eg-nav-link {{ request()->routeIs('borrowings.index', 'user.loans') ? 'active' : '' }}">
                     Peminjaman
                 </a>
             </li>

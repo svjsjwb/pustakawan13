@@ -97,14 +97,13 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 // URL navigasi bersama admin/user. Controller memilih halaman berdasarkan role.
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [RoleAwareNavigationController::class, 'dashboard'])->name('dashboard');
-    Route::get('/catalog', [RoleAwareNavigationController::class, 'catalog'])->name('catalog');
-    Route::get('/reservations', [RoleAwareNavigationController::class, 'reservations'])->name('reservations.index');
-    Route::get('/borrowings', [RoleAwareNavigationController::class, 'borrowings'])->name('borrowings.index');
-    Route::get('/peminjaman', [RoleAwareNavigationController::class, 'borrowings'])->name('user.borrowings');
-    Route::get('/pinjam', [RoleAwareNavigationController::class, 'borrowings'])->name('pinjam');
-    Route::get('/user/loans', [RoleAwareNavigationController::class, 'borrowings'])->name('user.loans');
-    Route::get('/history', [RoleAwareNavigationController::class, 'history'])->name('history');
+     Route::get('/dashboard', [RoleAwareNavigationController::class, 'dashboard'])->name('dashboard');
+     Route::get('/catalog', [RoleAwareNavigationController::class, 'catalog'])->name('catalog');
+     Route::get('/reservations', [RoleAwareNavigationController::class, 'reservations'])->name('reservations.index');
+     Route::get('/borrowings', [RoleAwareNavigationController::class, 'borrowings'])->name('borrowings.index');
+     Route::get('/user/loans', [RoleAwareNavigationController::class, 'borrowings'])->name('user.loans');
+     Route::get('/history', [RoleAwareNavigationController::class, 'history'])->name('history');
+
     Route::patch('/borrowings/{borrowing}/extend', [RoleAwareNavigationController::class, 'extend'])->name('borrowings.extend');
     Route::post('/activities/{activity}/read', [ActivityController::class, 'markAsRead'])->name('activities.markAsRead');
 });
@@ -248,12 +247,12 @@ Route::middleware(['auth', 'role.user'])->group(function () {
     Route::post('/user/favorites/toggle', [UserFavoriteController::class, 'toggle'])->name('user.favorites.toggle');
     Route::get('/user/favorites/check', [UserFavoriteController::class, 'check'])->name('user.favorites.check');
 
-    // RESERVASI
-    Route::get('/user/reservations', [UserReservationController::class, 'index'])->name('user.reservations');
-    Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])->name('user.reservations.cancel');
-    Route::get('/user/reservations/{reservation}', [UserReservationController::class, 'show'])->name('user.reservations.show');
-    Route::post('/user/reservations', [UserReservationController::class, 'store'])->name('user.reservations.store');
-    Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])->name('user.reservations.cancel');
+     // RESERVASI
+     Route::get('/user/reservations', [UserReservationController::class, 'index'])->name('user.reservations');
+     Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])->name('user.reservations.cancel');
+     Route::get('/user/reservations/{reservation}', [UserReservationController::class, 'show'])->name('user.reservations.show');
+     Route::post('/user/reservations', [UserReservationController::class, 'store'])->name('user.reservations.store');
+
 
     // PENGUMUMAN
     Route::get('/user/announcements', [UserAnnouncementController::class, 'index'])->name('user.announcements');

@@ -191,22 +191,15 @@
                         </div>
                     </div>
 
-                    {{-- Dots Pagination – selalu tampil minimal 3 dots --}}
-                    <div class="shopee-carousel-nav" id="shopeeCarouselNav">
-                        @php
-                            $totalActivities = $popupActivities->count();
-                            $displayDots = max($totalActivities, 3);
-                        @endphp
-                        @for ($di = 0; $di < $displayDots; $di++)
-                            @if ($di < $totalActivities)
-                                <button type="button" class="shopee-dot {{ $di === 0 ? 'active' : '' }}"
-                                    data-index="{{ $di }}" aria-label="Lihat aktivitas {{ $di + 1 }}">
+                    @if ($popupActivities->count() > 1)
+                        <div class="shopee-carousel-nav" id="shopeeCarouselNav">
+                            @foreach ($popupActivities as $index => $activity)
+                                <button type="button" class="shopee-dot {{ $index === 0 ? 'active' : '' }}"
+                                    data-index="{{ $index }}" aria-label="Lihat aktivitas {{ $index + 1 }}">
                                 </button>
-                            @else
-                                <span class="shopee-dot shopee-dot-deco" aria-hidden="true"></span>
-                            @endif
-                        @endfor
-                    </div>
+                            @endforeach
+                        </div>
+                    @endif
 
                     {{-- Judul aktivitas (hidden, diupdate JS carousel) --}}
                     <span id="shopeeActivityTitle" style="display:none">{{ $latestPopupActivity->title }}</span>
