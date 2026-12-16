@@ -731,38 +731,6 @@ class ReservationController extends Controller
     }
 
 
-    /**
-     * Endpoint polling status reservasi untuk Admin (realtime update)
-     */
-    public function statusFeed()
-    {
-        // Jalankan auto-cancel on-demand jika ada reservasi melewati batas waktu 3 hari
-        ReservationCancellationService::cancelExpiredReservations();
-
-        $reservations = Reservation::with(['member', 'book'])
-            ->latest()
-            ->take(50)
-            ->get();
-
-        $data = $reservations->map(function ($r) {
-            return [
-                'id' => $r->id,
-                'member_name' => $r->member?->name ?? 'Anggota',
-                'book_title' => $r->book?->title ?? '-',
-                'status' => strtolower($r->status),
-                'reserved_at' => $r->reserved_at ? $r->reserved_at->format('d/m/Y') : '-',
-                'expires_at' => $r->expires_at ? $r->expires_at->format('d/m/Y') : '-',
-                'updated_at' => $r->updated_at ? $r->updated_at->toISOString() : null,
-            ];
-        });
-
-        return response()->json([
-            'success' => true,
-            'total' => Reservation::count(),
-            'reservations' => $data,
-        ]);
-    }
-
     /*
      * |--------------------------------------------------------------------------
      * | HAPUS RESERVASI
