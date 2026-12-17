@@ -3,7 +3,9 @@
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookCopyController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CirculationController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LoginController;
@@ -12,7 +14,6 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReservationController;
-use App\Http\Controllers\RoleAwareNavigationController;
 use App\Http\Controllers\UserAnnouncementController;
 use App\Http\Controllers\UserBorrowingController;
 use App\Http\Controllers\UserCatalogController;
@@ -23,8 +24,8 @@ use App\Http\Controllers\UserHomeController;
 use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\UserReservationController;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 // ============================================================
 // LANDING
@@ -95,23 +96,28 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// URL navigasi bersama admin/user. Controller memilih halaman berdasarkan role.
-Route::middleware('auth')->group(function () {
-     Route::get('/dashboard', [RoleAwareNavigationController::class, 'dashboard'])->name('dashboard');
-     Route::get('/catalog', [RoleAwareNavigationController::class, 'catalog'])->name('catalog');
-     Route::get('/reservations', [RoleAwareNavigationController::class, 'reservations'])->name('reservations.index');
-     Route::get('/borrowings', [RoleAwareNavigationController::class, 'borrowings'])->name('borrowings.index');
-     Route::get('/user/loans', [RoleAwareNavigationController::class, 'borrowings'])->name('user.loans');
-     Route::get('/history', [RoleAwareNavigationController::class, 'history'])->name('history');
 
-    Route::patch('/borrowings/{borrowing}/extend', [RoleAwareNavigationController::class, 'extend'])->name('borrowings.extend');
-    Route::post('/activities/{activity}/read', [ActivityController::class, 'markAsRead'])->name('activities.markAsRead');
-});
 
 // ============================================================
 // HALAMAN ADMIN  (middleware: auth + role admin)
 // ============================================================
 Route::middleware(['auth', 'admin'])->group(function () {
+    // DASHBOARD
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // CATALOG
+    Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog');
+
+    // BORROWINGS
+    Route::get('/borrowings', [CirculationController::class, 'index'])->name('borrowings.index');
+    Route::patch('/borrowings/{borrowing}/extend', [CirculationController::class, 'extend'])->name('borrowings.extend');
+
+    // RESERVATIONS
+    Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
+
+    // ACTIVITIES
+    Route::post('/activities/{activity}/read', [ActivityController::class, 'markAsRead'])->name('activities.markAsRead');
+
     // BUKU
     // Lookup ISBN tetap dipertahankan dari backend admin lama.
     Route::get('/books/isbn-lookup', [
@@ -232,13 +238,14 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 Route::middleware(['auth', 'role.user'])->group(function () {
     // BERANDA
-    Route::get('/home', [UserHomeController::class, 'index'])->name('user.home');
+    Route::get('/user/dashboard', [UserHomeController::class, 'index'])->name('user.dashboard');
     Route::get('/user/search', [UserHomeController::class, 'search'])->name('user.search');
 
     // KATALOG
     Route::get('/user/catalog', [UserCatalogController::class, 'index'])->name('user.catalog');
 
     // PEMINJAMAN AKTIF & PERMINTAAN PINJAM
+    Route::get('/user/loans', [UserBorrowingController::class, 'index'])->name('user.loans');
     Route::post('/user/loans/request', [UserBorrowingController::class, 'store'])->name('user.loans.store');
     Route::patch('/user/loans/{borrowing}/extend', [UserBorrowingController::class, 'requestExtension'])->name('user.loans.extend');
 
@@ -247,12 +254,11 @@ Route::middleware(['auth', 'role.user'])->group(function () {
     Route::post('/user/favorites/toggle', [UserFavoriteController::class, 'toggle'])->name('user.favorites.toggle');
     Route::get('/user/favorites/check', [UserFavoriteController::class, 'check'])->name('user.favorites.check');
 
-     // RESERVASI
-     Route::get('/user/reservations', [UserReservationController::class, 'index'])->name('user.reservations');
-     Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])->name('user.reservations.cancel');
-     Route::get('/user/reservations/{reservation}', [UserReservationController::class, 'show'])->name('user.reservations.show');
-     Route::post('/user/reservations', [UserReservationController::class, 'store'])->name('user.reservations.store');
-
+    // RESERVASI
+    Route::get('/user/reservations', [UserReservationController::class, 'index'])->name('user.reservations');
+    Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])->name('user.reservations.cancel');
+    Route::get('/user/reservations/{reservation}', [UserReservationController::class, 'show'])->name('user.reservations.show');
+    Route::post('/user/reservations', [UserReservationController::class, 'store'])->name('user.reservations.store');
 
     // PENGUMUMAN
     Route::get('/user/announcements', [UserAnnouncementController::class, 'index'])->name('user.announcements');
@@ -264,12 +270,12 @@ Route::middleware(['auth', 'role.user'])->group(function () {
 
     // BANTUAN
     Route::get('/user/help', [UserHelpController::class, 'index'])->name('user.help');
+
+    // RIWAYAT
+    Route::get('/user/history', [UserHistoryController::class, 'index'])->name('user.history');
 });
 
 Route::middleware('auth')->group(function () {
-    // RIWAYAT — bisa diakses semua user terautentikasi (member, guest, admin)
-    Route::get('/user/history', [UserHistoryController::class, 'index'])->name('user.history');
-
     // PROFIL — bisa diakses guest maupun member
     Route::get('/user/profile', [UserProfileController::class, 'index'])
         ->name('user.profile');

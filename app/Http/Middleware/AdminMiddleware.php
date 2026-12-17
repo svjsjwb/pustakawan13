@@ -37,7 +37,7 @@ class AdminMiddleware
         */
 
         if (Auth::user()->role !== 'admin') {
-            return redirect('/home')->with(
+            return redirect()->route('user.dashboard')->with(
                 'error',
                 'Anda tidak memiliki akses ke halaman admin.'
             );

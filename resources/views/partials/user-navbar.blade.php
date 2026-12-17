@@ -1,7 +1,7 @@
 <header class="eg-navbar">
     <div class="eg-navbar-inner">
         {{-- Brand Logo Left --}}
-        <a href="{{ route('dashboard') }}" class="eg-brand">
+        <a href="{{ route('user.dashboard') }}" class="eg-brand">
             <img src="{{ asset('images/logo-ts-white.png') }}" alt="Logo Tiga Serangkai" class="eg-brand-badge">
             <div class="eg-brand-text">
                 <span class="title">PERPUSTAKAAN TIGA SERANGKAI</span>
@@ -11,32 +11,32 @@
         {{-- Center Navigation --}}
         <ul class="eg-nav-menu">
             <li>
-                <a href="{{ route('dashboard') }}"
-                    class="eg-nav-link {{ request()->routeIs('dashboard', 'user.home') ? 'active' : '' }}">
+                <a href="{{ route('user.dashboard') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">
                     Beranda
                 </a>
             </li>
             <li>
-                <a href="{{ route('catalog') }}"
-                    class="eg-nav-link {{ request()->routeIs('catalog', 'user.catalog') ? 'active' : '' }}">
+                <a href="{{ route('user.catalog') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.catalog') ? 'active' : '' }}">
                     Katalog
                 </a>
             </li>
             <li>
-                <a href="{{ route('borrowings.index') }}"
-                    class="eg-nav-link {{ request()->routeIs('borrowings.index', 'user.loans') ? 'active' : '' }}">
+                <a href="{{ route('user.loans') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.loans') ? 'active' : '' }}">
                     Peminjaman
                 </a>
             </li>
             <li>
-                <a href="{{ route('reservations.index') }}"
-                    class="eg-nav-link {{ request()->routeIs('reservations.index', 'user.reservations', 'user.reservations.show') ? 'active' : '' }}">
+                <a href="{{ route('user.reservations') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.reservations', 'user.reservations.show') ? 'active' : '' }}">
                     Reservasi
                 </a>
             </li>
             <li>
-                <a href="{{ route('history') }}"
-                    class="eg-nav-link {{ request()->routeIs('history', 'user.history') ? 'active' : '' }}">
+                <a href="{{ route('user.history') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.history') ? 'active' : '' }}">
                     Riwayat
                 </a>
             </li>
@@ -205,16 +205,16 @@
     {{-- Mobile Drawer --}}
     <div id="egMobileDrawer"
         style="display:none; padding:16px 24px; background:var(--surface); border-top:1px solid var(--border); flex-direction:column; gap:8px;">
-        <a href="{{ route('dashboard') }}"
-            class="eg-nav-link {{ request()->routeIs('dashboard', 'user.home') ? 'active' : '' }}">Beranda</a>
-        <a href="{{ route('catalog') }}"
-            class="eg-nav-link {{ request()->routeIs('catalog', 'user.catalog') ? 'active' : '' }}">Katalog</a>
-        <a href="{{ route('borrowings.index') }}"
-            class="eg-nav-link {{ request()->routeIs('borrowings.index', 'user.borrowings', 'user.loans') ? 'active' : '' }}">Peminjaman</a>
-        <a href="{{ route('reservations.index') }}"
-            class="eg-nav-link {{ request()->routeIs('reservations.index', 'user.reservations', 'user.reservations.show') ? 'active' : '' }}">Reservasi</a>
-        <a href="{{ route('history') }}"
-            class="eg-nav-link {{ request()->routeIs('history', 'user.history') ? 'active' : '' }}">Riwayat</a>
+        <a href="{{ route('user.dashboard') }}"
+            class="eg-nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">Beranda</a>
+        <a href="{{ route('user.catalog') }}"
+            class="eg-nav-link {{ request()->routeIs('user.catalog') ? 'active' : '' }}">Katalog</a>
+        <a href="{{ route('user.loans') }}"
+            class="eg-nav-link {{ request()->routeIs('user.loans') ? 'active' : '' }}">Peminjaman</a>
+        <a href="{{ route('user.reservations') }}"
+            class="eg-nav-link {{ request()->routeIs('user.reservations', 'user.reservations.show') ? 'active' : '' }}">Reservasi</a>
+        <a href="{{ route('user.history') }}"
+            class="eg-nav-link {{ request()->routeIs('user.history') ? 'active' : '' }}">Riwayat</a>
     </div>
 </header>
 
