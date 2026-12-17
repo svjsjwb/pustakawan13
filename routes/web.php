@@ -237,45 +237,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
 });
 
 Route::middleware(['auth', 'role.user'])->group(function () {
-    // BERANDA
-    Route::get('/user/dashboard', [UserHomeController::class, 'index'])->name('user.dashboard');
-    Route::get('/user/search', [UserHomeController::class, 'search'])->name('user.search');
-
-    // KATALOG
-    Route::get('/user/catalog', [UserCatalogController::class, 'index'])->name('user.catalog');
-
-    // PEMINJAMAN AKTIF & PERMINTAAN PINJAM
-    Route::get('/user/loans', [UserBorrowingController::class, 'index'])->name('user.loans');
-    Route::post('/user/loans/request', [UserBorrowingController::class, 'store'])->name('user.loans.store');
-    Route::patch('/user/loans/{borrowing}/extend', [UserBorrowingController::class, 'requestExtension'])->name('user.loans.extend');
-
-    // FAVORIT
-    Route::get('/user/favorites', [UserFavoriteController::class, 'index'])->name('user.favorites');
-    Route::post('/user/favorites/toggle', [UserFavoriteController::class, 'toggle'])->name('user.favorites.toggle');
-    Route::get('/user/favorites/check', [UserFavoriteController::class, 'check'])->name('user.favorites.check');
-
-    // RESERVASI
-    Route::get('/user/reservations', [UserReservationController::class, 'index'])->name('user.reservations');
-    Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])->name('user.reservations.cancel');
-    Route::get('/user/reservations/{reservation}', [UserReservationController::class, 'show'])->name('user.reservations.show');
-    Route::post('/user/reservations', [UserReservationController::class, 'store'])->name('user.reservations.store');
-
-    // PENGUMUMAN
-    Route::get('/user/announcements', [UserAnnouncementController::class, 'index'])->name('user.announcements');
-
-    // NOTIFIKASI
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('user.notifications');
-    Route::post('/user/notifications/dismiss', [UserNotificationController::class, 'dismiss'])->name('user.notifications.dismiss');
-    Route::post('/user/notifications/dismiss-all', [UserNotificationController::class, 'dismissAll'])->name('user.notifications.dismiss-all');
-
-    // BANTUAN
-    Route::get('/user/help', [UserHelpController::class, 'index'])->name('user.help');
-
-    // RIWAYAT
-    Route::get('/user/history', [UserHistoryController::class, 'index'])->name('user.history');
-});
-
-Route::middleware('auth')->group(function () {
     // PROFIL — bisa diakses guest maupun member
     Route::get('/user/profile', [UserProfileController::class, 'index'])
         ->name('user.profile');
@@ -298,11 +259,57 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/user/profile/preferences', [UserProfileController::class, 'updatePreferences'])
         ->name('user.profile.preferences');
+
+    // BERANDA
+    Route::get('/user/dashboard', [UserHomeController::class, 'index'])->name('user.dashboard');
+    Route::get('/user/search', [UserHomeController::class, 'search'])->name('user.search');
+
+    // KATALOG
+    Route::get('/user/catalog', [UserCatalogController::class, 'index'])->name('user.catalog');
+
+    // PEMINJAMAN
+    Route::get('/user/loans', [UserBorrowingController::class, 'index'])
+        ->name('user.loans');
+    Route::post('/user/loans/request', [UserBorrowingController::class, 'store'])
+        ->middleware('member.only')
+        ->name('user.loans.store');
+    Route::patch('/user/loans/{borrowing}/extend', [UserBorrowingController::class, 'requestExtension'])
+        ->middleware('member.only')
+        ->name('user.loans.extend');
+
+    // FAVORIT
+    Route::get('/user/favorites', [UserFavoriteController::class, 'index'])->name('user.favorites');
+    Route::post('/user/favorites/toggle', [UserFavoriteController::class, 'toggle'])->name('user.favorites.toggle');
+    Route::get('/user/favorites/check', [UserFavoriteController::class, 'check'])->name('user.favorites.check');
+
+    // RESERVASI
+    Route::get('/user/reservations', [UserReservationController::class, 'index'])
+        ->name('user.reservations');
+    Route::get('/user/reservations/{reservation}', [UserReservationController::class, 'show'])
+        ->name('user.reservations.show');
+    Route::post('/user/reservations', [UserReservationController::class, 'store'])
+        ->middleware('member.only')
+        ->name('user.reservations.store');
+    Route::post('/user/reservations/{reservation}/cancel', [UserReservationController::class, 'cancel'])
+        ->middleware('member.only')
+        ->name('user.reservations.cancel');
+
+    // PENGUMUMAN
+    Route::get('/user/announcements', [UserAnnouncementController::class, 'index'])->name('user.announcements');
+
+    // NOTIFIKASI
+    Route::get('/user/notifications', [NotificationController::class, 'index'])->name('user.notifications');
+    Route::post('/user/notifications/dismiss', [UserNotificationController::class, 'dismiss'])->name('user.notifications.dismiss');
+    Route::post('/user/notifications/dismiss-all', [UserNotificationController::class, 'dismissAll'])->name('user.notifications.dismiss-all');
+
+    // BANTUAN
+    Route::get('/user/help', [UserHelpController::class, 'index'])->name('user.help');
+
+    // RIWAYAT
+    Route::get('/user/history', [UserHistoryController::class, 'index'])->name('user.history');
 });
 
-// ============================================================
 // API NOTIFIKASI (AUTH)
-// ============================================================
 Route::middleware('auth')->group(function () {
     Route::get('/api/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/api/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
