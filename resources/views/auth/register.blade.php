@@ -9,7 +9,7 @@
     <link rel="preload" as="image" href="{{ asset('images/bg-ts.jpeg') }}" fetchpriority="high">
     <link rel="stylesheet"
         href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
-    <style>
+    <style nonce="{{ $cspNonce }}">
         /* ============================================================
            REGISTER PAGE — ZERO GREEN FLASH ON REFRESH / DIRECT LOAD
            Body langsung visible, tanpa opacity transition.
@@ -440,8 +440,7 @@
 
     {{-- Curtain Transition Layer (hanya aktif jika user berpindah dari Landing Page ke Register) --}}
     {{-- CSS default: display:none !important — TIDAK DIRENDER pada refresh / direct load --}}
-    <div id="register-curtain" aria-hidden="true"
-        style="display: none; opacity: 0; visibility: hidden; pointer-events: none;">
+    <div id="register-curtain" aria-hidden="true">
         <div class="curtain-glow"></div>
     </div>
 
@@ -1038,13 +1037,13 @@
     <script src="{{ asset('js/gsap.min.js') }}" nonce="{{ $cspNonce }}"></script>
     <script nonce="{{ $cspNonce }}">
         /* ============================================================
-                   REGISTER PAGE TRANSITION
-                   Curtain hanya aktif jika user benar-benar berasal dari Landing/Login
-                   melalui flag sessionStorage 'landingToRegisterTransition'.
+                       REGISTER PAGE TRANSITION
+                       Curtain hanya aktif jika user benar-benar berasal dari Landing/Login
+                       melalui flag sessionStorage 'landingToRegisterTransition'.
 
-                   Direct load / Refresh / Direct URL → Register langsung tampil normal.
-                   Landing/Login → Register → curtain animation aktif.
-                ============================================================ */
+                       Direct load / Refresh / Direct URL → Register langsung tampil normal.
+                       Landing/Login → Register → curtain animation aktif.
+                    ============================================================ */
         (function() {
             'use strict';
 

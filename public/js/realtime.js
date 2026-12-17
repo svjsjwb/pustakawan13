@@ -25,7 +25,7 @@ window.PustakawanRealtime = (function () {
             if (document.hidden) return;
 
             if (activeAbortController) {
-                try { activeAbortController.abort(); } catch (e) {}
+                try { activeAbortController.abort(); } catch (e) { }
             }
             activeAbortController = new AbortController();
 
@@ -37,23 +37,23 @@ window.PustakawanRealtime = (function () {
                 },
                 signal: activeAbortController.signal
             })
-            .then(res => {
-                if (!res.ok) throw new Error('Poll response status: ' + res.status);
-                return res.json();
-            })
-            .then(res => {
-                if (res && res.last_id) {
-                    lastEventId = res.last_id;
-                }
-                if (res && Array.isArray(res.events) && res.events.length > 0) {
-                    res.events.forEach(function (evt) {
-                        trigger(evt.event, evt.payload);
-                    });
-                }
-            })
-            .catch(err => {
-                // Ignore aborted fetches or transient network issues
-            });
+                .then(res => {
+                    if (!res.ok) throw new Error('Poll response status: ' + res.status);
+                    return res.json();
+                })
+                .then(res => {
+                    if (res && res.last_id) {
+                        lastEventId = res.last_id;
+                    }
+                    if (res && Array.isArray(res.events) && res.events.length > 0) {
+                        res.events.forEach(function (evt) {
+                            trigger(evt.event, evt.payload);
+                        });
+                    }
+                })
+                .catch(err => {
+                    // Ignore aborted fetches or transient network issues
+                });
         }
 
         // Run first poll shortly after DOM is ready, then recurring interval
@@ -68,11 +68,11 @@ window.PustakawanRealtime = (function () {
             pollInterval = null;
         }
         if (activeAbortController) {
-            try { activeAbortController.abort(); } catch (e) {}
+            try { activeAbortController.abort(); } catch (e) { }
             activeAbortController = null;
         }
         if (eventSource) {
-            try { eventSource.close(); } catch (e) {}
+            try { eventSource.close(); } catch (e) { }
             eventSource = null;
         }
     }
@@ -93,18 +93,18 @@ window.PustakawanRealtime = (function () {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
                     })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res && res.last_id) {
-                            lastEventId = res.last_id;
-                        }
-                        if (res && Array.isArray(res.events) && res.events.length > 0) {
-                            res.events.forEach(function (evt) {
-                                trigger(evt.event, evt.payload);
-                            });
-                        }
-                    })
-                    .catch(() => {});
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res && res.last_id) {
+                                lastEventId = res.last_id;
+                            }
+                            if (res && Array.isArray(res.events) && res.events.length > 0) {
+                                res.events.forEach(function (evt) {
+                                    trigger(evt.event, evt.payload);
+                                });
+                            }
+                        })
+                        .catch(() => { });
                 }
             }, 100);
         }
@@ -129,40 +129,118 @@ window.PustakawanRealtime = (function () {
         }
     }
 
+
     /**
      * UI Toast Notification
+     * Aman dari HTML injection: semua pesan dinampilkan sebagai teks.
      */
     function toast(message, type = 'success', title = '') {
-        let container = document.getElementById('pustakawan-realtime-toast-container');
+        let container = document.getElementById(
+            'pustakawan-realtime-toast-container'
+        );
+
         if (!container) {
             container = document.createElement('div');
             container.id = 'pustakawan-realtime-toast-container';
-            container.style.cssText = 'position: fixed; top: 24px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: 380px; width: calc(100% - 48px);';
+            container.className = 'pustakawan-realtime-toast-container';
             document.body.appendChild(container);
         }
 
+        const safeType = ['success', 'info'].includes(type)
+            ? type
+            : 'info';
+
         const el = document.createElement('div');
-        el.style.cssText = 'pointer-events: auto; background: #ffffff; border-radius: 12px; padding: 14px 18px; box-shadow: 0 10px 30px rgba(15, 76, 76, 0.16); border-left: 5px solid ' + (type === 'success' ? '#059669' : '#0284c7') + '; display: flex; align-items: flex-start; gap: 12px; font-family: inherit; font-size: 13.5px; animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;';
+        el.className = `pustakawan-realtime-toast toast-${safeType}`;
 
-        const iconSvg = type === 'success'
-            ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
-            : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+        // Icon SVG dibuat sebagai elemen DOM, bukan HTML string.
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const icon = document.createElementNS(svgNS, 'svg');
 
-        el.innerHTML = iconSvg +
-            '<div style="flex: 1; min-width: 0;">' +
-            (title ? '<div style="font-weight: 700; color: #1e293b; margin-bottom: 2px; font-size: 14px;">' + title + '</div>' : '') +
-            '<div style="color: #475569; line-height: 1.4;">' + message + '</div>' +
-            '</div>' +
-            '<button type="button" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer; padding:0 4px;" onclick="this.parentElement.remove();">×</button>';
+        icon.setAttribute('width', '20');
+        icon.setAttribute('height', '20');
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('fill', 'none');
+        icon.setAttribute('stroke', 'currentColor');
+        icon.setAttribute('stroke-width', '2.5');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.classList.add('pustakawan-realtime-toast-icon');
 
+        if (safeType === 'success') {
+            const path = document.createElementNS(svgNS, 'path');
+            path.setAttribute(
+                'd',
+                'M22 11.08V12a10 10 0 1 1-5.93-9.14'
+            );
+
+            const polyline = document.createElementNS(svgNS, 'polyline');
+            polyline.setAttribute('points', '22 4 12 14.01 9 11.01');
+
+            icon.append(path, polyline);
+        } else {
+            const circle = document.createElementNS(svgNS, 'circle');
+            circle.setAttribute('cx', '12');
+            circle.setAttribute('cy', '12');
+            circle.setAttribute('r', '10');
+
+            const line1 = document.createElementNS(svgNS, 'line');
+            line1.setAttribute('x1', '12');
+            line1.setAttribute('y1', '16');
+            line1.setAttribute('x2', '12');
+            line1.setAttribute('y2', '12');
+
+            const line2 = document.createElementNS(svgNS, 'line');
+            line2.setAttribute('x1', '12');
+            line2.setAttribute('y1', '8');
+            line2.setAttribute('x2', '12.01');
+            line2.setAttribute('y2', '8');
+
+            icon.append(circle, line1, line2);
+        }
+
+        const content = document.createElement('div');
+        content.className = 'pustakawan-realtime-toast-content';
+
+        if (title) {
+            const titleElement = document.createElement('div');
+            titleElement.className = 'pustakawan-realtime-toast-title';
+            titleElement.textContent = String(title);
+            content.appendChild(titleElement);
+        }
+
+        const messageElement = document.createElement('div');
+        messageElement.className = 'pustakawan-realtime-toast-message';
+        messageElement.textContent = String(message ?? '');
+        content.appendChild(messageElement);
+
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'pustakawan-realtime-toast-close';
+        closeButton.setAttribute('aria-label', 'Tutup notifikasi');
+        closeButton.textContent = '×';
+
+        closeButton.addEventListener('click', function () {
+            el.remove();
+        });
+
+        el.append(icon, content, closeButton);
         container.appendChild(el);
 
-        setTimeout(function () {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(-10px)';
-            el.style.transition = 'all 0.3s ease';
-            setTimeout(function () { el.remove(); }, 300);
+        // Hapus toast secara otomatis setelah 5 detik.
+        const removeTimer = setTimeout(function () {
+            if (!el.isConnected) return;
+
+            el.classList.add('is-leaving');
+
+            setTimeout(function () {
+                el.remove();
+            }, 300);
         }, 5000);
+
+        // Jika ditutup manual, batalkan timer otomatis.
+        closeButton.addEventListener('click', function () {
+            clearTimeout(removeTimer);
+        }, { once: true });
     }
 
     // Auto initialize on DOM ready

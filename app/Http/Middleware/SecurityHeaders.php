@@ -42,9 +42,30 @@ class SecurityHeaders
         // Kebijakan CSP enforced lama dipertahankan sementara agar perubahan
         // tahap audit tidak memblokir script dan fitur yang sudah berjalan.
         if (!$response->headers->has('Content-Security-Policy')) {
+            $enforcedDirectives = [
+                "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:",
+                "form-action 'self'",
+                "img-src 'self' data: blob: https:",
+                "font-src 'self' https: data:",
+                "frame-ancestors 'self'",
+                "base-uri 'self'",
+            ];
+
+            // Izin khusus Vite hanya untuk development lokal.
+            if (app()->environment('local')) {
+                $enforcedDirectives[] =
+                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: http://localhost:5173 http://[::1]:5173";
+
+                $enforcedDirectives[] =
+                    "style-src 'self' 'unsafe-inline' data: blob: https: http://localhost:5173 http://[::1]:5173";
+
+                $enforcedDirectives[] =
+                    "connect-src 'self' https: wss: ws://localhost:8080 ws://localhost:5173 ws://[::1]:5173";
+            }
+
             $response->headers->set(
                 'Content-Security-Policy',
-                "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; img-src 'self' data: blob: https:; font-src 'self' https: data:; frame-ancestors 'self'; base-uri 'self';"
+                implode('; ', $enforcedDirectives)
             );
         }
 
@@ -52,18 +73,34 @@ class SecurityHeaders
         // Pelanggaran akan terlihat di DevTools Console tanpa memblokir resource.
         // Daftar origin ini mengikuti dependensi eksternal yang sudah teridentifikasi
         // pada Blade; inventaris connect-src dan resource lain masih perlu diuji.
+
+        $isLocal = app()->environment('local');
+
+        $viteScriptSources = $isLocal
+            ? ' http://localhost:5173 http://[::1]:5173'
+            : '';
+
+        $viteStyleSources = $isLocal
+            ? ' http://localhost:5173 http://[::1]:5173'
+            : '';
+
+        $viteConnectSources = $isLocal
+            ? ' ws://localhost:5173 ws://[::1]:5173'
+            : '';
+
         $reportOnlyCsp = implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
+            "form-action 'self'",
             "object-src 'none'",
             "frame-ancestors 'self'",
-            "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://npmcdn.com",
+            "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://npmcdn.com{$viteScriptSources}",
             "script-src-attr 'none'",
-            "style-src 'self' 'nonce-{$nonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+            "style-src 'self' 'nonce-{$nonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net{$viteStyleSources}",
             "style-src-attr 'none'",
             "img-src 'self' data: blob: https:",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
-            "connect-src 'self' https: wss:",
+            "connect-src 'self' ws://localhost:8080{$viteConnectSources}",
             "frame-src https://challenges.cloudflare.com",
         ]);
 
