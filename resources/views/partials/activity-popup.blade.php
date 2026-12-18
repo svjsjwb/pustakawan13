@@ -2,7 +2,7 @@
     $currentUser = Auth::user();
 
     // Popup hanya diproses pada halaman Home User
-    $isUserHome = request()->routeIs('user.home', 'dashboard');
+    $isUserHome = request()->routeIs('user.dashboard', 'dashboard');
 
     // Popup hanya untuk akun dengan role member
     $isApprovedMember = $currentUser && $currentUser->role === 'member';
@@ -385,7 +385,7 @@
             const isHomeOrDashboard = currentPath === '' ||
                 currentPath === '/' ||
                 currentPath.endsWith('/dashboard') ||
-                currentPath.endsWith('/home');
+                currentPath.endsWith('/user/dashboard');
 
             if (!isHomeOrDashboard) return;
 

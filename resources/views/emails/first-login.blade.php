@@ -53,7 +53,7 @@
 </div>
 
 <div style="text-align:center;margin-bottom:20px;">
-  <a href="{{ route('user.home') }}" class="btn-primary" style="display:inline-block;background:linear-gradient(135deg,#217475,#278889);color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:14px 34px;border-radius:10px;box-shadow:0 6px 18px rgba(39,136,137,0.25);">
+  <a href="{{ route('user.dashboard') }}" class="btn-primary" style="display:inline-block;background:linear-gradient(135deg,#217475,#278889);color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:14px 34px;border-radius:10px;box-shadow:0 6px 18px rgba(39,136,137,0.25);">
     Mulai Eksplorasi Perpustakaan &rarr;
   </a>
 </div>

@@ -29,16 +29,27 @@
         }
 
         @keyframes pageFadeOut {
-            from { opacity: 1; }
-            to { opacity: 0; }
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
         }
 
         @keyframes pageFadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             ::view-transition-old(root),
             ::view-transition-new(root) {
                 animation: none;
@@ -186,7 +197,8 @@
 
                     <button type="button" class="google-button" id="googleLoginBtn">
                         <span class="google-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                viewBox="0 0 24 24" focusable="false" aria-hidden="true">
                                 <path fill="#4285F4"
                                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                                 <path fill="#34A853"
@@ -223,7 +235,8 @@
         </div>
     </div>
 
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" nonce="{{ $cspNonce }}" async
+        defer></script>
     <script nonce="{{ $cspNonce }}">
         (function() {
             var loginForm = document.getElementById('loginForm');
@@ -277,7 +290,7 @@
                         loginToken = token;
                         var form = document.createElement('form');
                         form.method = 'POST';
-                        form.action = '{{ route("google.verify") }}';
+                        form.action = '{{ route('google.verify') }}';
                         var csrf = document.createElement('input');
                         csrf.type = 'hidden';
                         csrf.name = '_token';
@@ -300,7 +313,8 @@
                         googleSubmitting = false;
                         loginToken = '';
                         loginResponse.value = '';
-                        status(modalStatus, 'Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.', true);
+                        status(modalStatus, 'Verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.',
+                            true);
                     }
                 });
             }

@@ -1,7 +1,7 @@
 <header class="eg-navbar">
     <div class="eg-navbar-inner">
         {{-- Brand Logo Left --}}
-        <a href="{{ route('dashboard') }}" class="eg-brand">
+        <a href="{{ route('user.dashboard') }}" class="eg-brand">
             <img src="{{ asset('images/logo-ts-white.png') }}" alt="Logo Tiga Serangkai" class="eg-brand-badge">
             <div class="eg-brand-text">
                 <span class="title">PERPUSTAKAAN TIGA SERANGKAI</span>
@@ -11,32 +11,32 @@
         {{-- Center Navigation --}}
         <ul class="eg-nav-menu">
             <li>
-                <a href="{{ route('dashboard') }}"
-                    class="eg-nav-link {{ request()->routeIs('dashboard', 'user.home') ? 'active' : '' }}">
+                <a href="{{ route('user.dashboard') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">
                     Beranda
                 </a>
             </li>
             <li>
-                <a href="{{ route('catalog') }}"
-                    class="eg-nav-link {{ request()->routeIs('catalog', 'user.catalog') ? 'active' : '' }}">
+                <a href="{{ route('user.catalog') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.catalog') ? 'active' : '' }}">
                     Katalog
                 </a>
             </li>
             <li>
-                <a href="{{ route('borrowings.index') }}"
-                    class="eg-nav-link {{ request()->routeIs('borrowings.index', 'user.loans') ? 'active' : '' }}">
+                <a href="{{ route('user.loans') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.loans') ? 'active' : '' }}">
                     Peminjaman
                 </a>
             </li>
             <li>
-                <a href="{{ route('reservations.index') }}"
-                    class="eg-nav-link {{ request()->routeIs('reservations.index', 'user.reservations', 'user.reservations.show') ? 'active' : '' }}">
+                <a href="{{ route('user.reservations') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.reservations', 'user.reservations.show') ? 'active' : '' }}">
                     Reservasi
                 </a>
             </li>
             <li>
-                <a href="{{ route('history') }}"
-                    class="eg-nav-link {{ request()->routeIs('history', 'user.history') ? 'active' : '' }}">
+                <a href="{{ route('user.history') }}"
+                    class="eg-nav-link {{ request()->routeIs('user.history') ? 'active' : '' }}">
                     Riwayat
                 </a>
             </li>
@@ -46,16 +46,15 @@
         <div class="eg-user-area">
             {{-- 1. NOTIFIKASI DI KIRI AVATAR PROFILE (MODERN SAAS 2026) --}}
             <div class="eg-notif-dropdown" id="egNotifDropdown">
-                <button type="button" class="eg-notif-btn" id="egNotifBtn"
-                    onclick="handleEgNotifClick(event)"
-                    aria-label="Notifikasi" aria-expanded="false">
+                <button type="button" class="eg-notif-btn" id="egNotifBtn" aria-label="Notifikasi"
+                    aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                         <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                     </svg>
                     {{-- SATU-SATUNYA BADGE MERAH PRESISI DI SUDUT KANAN ATAS --}}
-                    <span class="eg-notif-badge" id="egNotifBadgeCount" style="display: none;">0</span>
+                    <span class="eg-notif-badge is-hidden" id="egNotifBadgeCount">0</span>
                 </button>
 
                 {{-- Dropdown Notifikasi Panel 410px --}}
@@ -64,10 +63,10 @@
                     <div class="eg-notif-header">
                         <h4 class="eg-notif-header-title">
                             <span>Notifikasi</span>
-                            <span class="eg-notif-header-badge" id="egNotifHeaderBadge">0 Baru</span>
+                            <span class="eg-notif-header-badge is-hidden" id="egNotifHeaderBadge">0 Baru</span>
                         </h4>
-                        <button type="button" onclick="markAllNotificationsAsRead()" class="eg-notif-read-all"
-                            id="btnMarkAllRead" title="Tandai semua notifikasi telah dibaca">
+                        <button type="button" class="eg-notif-read-all" id="btnMarkAllRead"
+                            title="Tandai semua notifikasi telah dibaca">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.5">
                                 <polyline points="20 6 9 17 4 12"></polyline>
@@ -96,8 +95,7 @@
 
             {{-- 2. DROPDOWN PROFILE (CARD PUTIH, SHADOW LEMBUT, RADIUS 20px, LEBAR 320px) --}}
             <div class="eg-profile-dropdown" id="egProfileDropdown">
-                <button type="button" class="eg-profile-btn" onclick="toggleEgProfileDropdown(event)"
-                    aria-expanded="false" aria-label="Menu Profil">
+                <button type="button" class="eg-profile-btn" aria-expanded="false" aria-label="Menu Profil">
                     <div class="eg-avatar">
                         {{ strtoupper(substr(Auth::user()->name ?? 'U', 0, 1)) }}
                     </div>
@@ -163,11 +161,11 @@
                             </a>
                         </li>
 
-<div class="eg-drop-divider eg-drop-menu-divider"></div>
+                        <div class="eg-drop-divider eg-drop-menu-divider"></div>
 
                         {{-- Log Out --}}
                         <li>
-                            <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                            <form method="POST" action="{{ route('logout') }}" class="eg-logout-form">
                                 @csrf
                                 <button type="submit" class="eg-drop-menu-item danger">
                                     <div class="eg-drop-menu-item-left">
@@ -190,8 +188,8 @@
             </div>
 
             {{-- Mobile Toggle --}}
-            <button type="button" class="eg-profile-btn" style="padding: 8px; display: none;" id="egMobileNavBtn"
-                onclick="toggleEgMobileNav()" aria-label="Menu Mobile">
+            <button type="button" class="eg-profile-btn eg-mobile-nav-btn" id="egMobileNavBtn"
+                aria-label="Menu Mobile">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2">
                     <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -203,22 +201,21 @@
     </div>
 
     {{-- Mobile Drawer --}}
-    <div id="egMobileDrawer"
-        style="display:none; padding:16px 24px; background:var(--surface); border-top:1px solid var(--border); flex-direction:column; gap:8px;">
-        <a href="{{ route('dashboard') }}"
-            class="eg-nav-link {{ request()->routeIs('dashboard', 'user.home') ? 'active' : '' }}">Beranda</a>
-        <a href="{{ route('catalog') }}"
-            class="eg-nav-link {{ request()->routeIs('catalog', 'user.catalog') ? 'active' : '' }}">Katalog</a>
-        <a href="{{ route('borrowings.index') }}"
-            class="eg-nav-link {{ request()->routeIs('borrowings.index', 'user.borrowings', 'user.loans') ? 'active' : '' }}">Peminjaman</a>
-        <a href="{{ route('reservations.index') }}"
-            class="eg-nav-link {{ request()->routeIs('reservations.index', 'user.reservations', 'user.reservations.show') ? 'active' : '' }}">Reservasi</a>
-        <a href="{{ route('history') }}"
-            class="eg-nav-link {{ request()->routeIs('history', 'user.history') ? 'active' : '' }}">Riwayat</a>
+    <div id="egMobileDrawer" class="eg-mobile-drawer">
+        <a href="{{ route('user.dashboard') }}"
+            class="eg-nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">Beranda</a>
+        <a href="{{ route('user.catalog') }}"
+            class="eg-nav-link {{ request()->routeIs('user.catalog') ? 'active' : '' }}">Katalog</a>
+        <a href="{{ route('user.loans') }}"
+            class="eg-nav-link {{ request()->routeIs('user.loans') ? 'active' : '' }}">Peminjaman</a>
+        <a href="{{ route('user.reservations') }}"
+            class="eg-nav-link {{ request()->routeIs('user.reservations', 'user.reservations.show') ? 'active' : '' }}">Reservasi</a>
+        <a href="{{ route('user.history') }}"
+            class="eg-nav-link {{ request()->routeIs('user.history') ? 'active' : '' }}">Riwayat</a>
     </div>
 </header>
 
-<script>
+<script nonce="{{ $cspNonce }}">
     // ── Dropdown Toggle Handlers ──────────────────────────────────────────────────
     function toggleEgProfileDropdown(e) {
         e.stopPropagation();
@@ -339,21 +336,25 @@
     }
 
     function resolveNotificationUrl(n) {
-        // Direct navigation to Reservation Detail page if reservation_id exists
-        if (n.data && n.data.reservation_id) {
-            return `/user/reservations/${n.data.reservation_id}`;
+        if (n.data && /^\d+$/.test(String(n.data.reservation_id ?? ''))) {
+            return `/user/reservations/${encodeURIComponent(n.data.reservation_id)}`;
         }
-        if (n.data && n.data.borrowing_id) {
-            return `/user/history`;
+
+        if (n.data && /^\d+$/.test(String(n.data.borrowing_id ?? ''))) {
+            return '/user/history';
         }
+
         const cat = resolveNotificationCategory(n).key;
+
         if (['disetujui', 'menunggu', 'siap_diambil', 'ditolak'].includes(cat)) {
-            return '{{ route('user.reservations') }}';
+            return @json(route('user.reservations'));
         }
+
         if (['dikembalikan', 'terlambat'].includes(cat)) {
-            return '{{ route('user.history') }}';
+            return @json(route('user.history'));
         }
-        return '{{ route('user.reservations') }}';
+
+        return @json(route('user.reservations'));
     }
 
     function renderNotifications(items, unreadCount) {
@@ -361,76 +362,109 @@
         const badgeCountEl = document.getElementById('egNotifBadgeCount');
         const headerBadgeEl = document.getElementById('egNotifHeaderBadge');
 
-        // Update Header Badge
+        // Pastikan jumlah notifikasi berupa angka yang valid.
+        const count = Number.isFinite(Number(unreadCount)) ?
+            Math.max(0, Number(unreadCount)) :
+            0;
+
         if (headerBadgeEl) {
-            headerBadgeEl.textContent = `${unreadCount} Baru`;
-            headerBadgeEl.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+            headerBadgeEl.textContent = `${count} Baru`;
+            headerBadgeEl.classList.toggle('is-hidden', count <= 0);
         }
 
-        // Update Single Bell Icon Badge (Circle Red, 9+ if >9)
         if (badgeCountEl) {
-            if (unreadCount > 0) {
-                badgeCountEl.textContent = unreadCount > 9 ? '9+' : unreadCount;
-                badgeCountEl.style.display = 'inline-flex';
-            } else {
-                badgeCountEl.textContent = '0';
-                badgeCountEl.style.display = 'none';
-            }
+            badgeCountEl.textContent = count > 9 ? '9+' : String(count);
+            badgeCountEl.classList.toggle('is-hidden', count <= 0);
         }
 
         if (!listEl) return;
 
-        if (!items || items.length === 0) {
-            listEl.innerHTML = `
-            <div class="eg-notif-empty">
-                <div class="eg-notif-empty-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                </div>
-                <div class="eg-notif-empty-title">Belum ada notifikasi</div>
-                <p class="eg-notif-empty-desc">
-                    Anda akan menerima pemberitahuan saat ada perubahan status reservasi.
-                </p>
-            </div>
-        `;
+        listEl.replaceChildren();
+
+        if (!Array.isArray(items) || items.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'eg-notif-empty';
+
+            const title = document.createElement('div');
+            title.className = 'eg-notif-empty-title';
+            title.textContent = 'Belum ada notifikasi';
+
+            const description = document.createElement('p');
+            description.className = 'eg-notif-empty-desc';
+            description.textContent =
+                'Anda akan menerima pemberitahuan saat ada perubahan status reservasi.';
+
+            empty.append(title, description);
+            listEl.appendChild(empty);
             return;
         }
 
-        // Limit to 5 latest items
-        const displayItems = items.slice(0, 5);
-        listEl.innerHTML = displayItems.map(n => {
+        items.slice(0, 5).forEach(n => {
+            if (!n || typeof n !== 'object') return;
+
             const cat = resolveNotificationCategory(n);
-            const iconSvg = NOTIF_ICONS[cat.key] || NOTIF_ICONS.disetujui;
             const timeStr = formatRelativeTime(n.created_at);
             const targetUrl = resolveNotificationUrl(n);
             const isUnread = !n.is_read;
 
-            return `
-            <a href="${targetUrl}"
-               class="eg-notif-item status-${cat.key} ${isUnread ? 'unread' : 'is-read'}"
-               data-notif-id="${n.id || ''}"
-               onclick="handleNotificationClick(event, '${n.id || ''}', '${targetUrl}')">
-                <div class="eg-notif-item-icon">
-                    ${iconSvg}
-                </div>
-                <div class="eg-notif-item-content">
-                    <div class="eg-notif-item-title">
-                        <span>${n.title || cat.title}</span>
-                    </div>
-                    <p class="eg-notif-item-desc">
-                        ${n.message || 'Pembaruan status reservasi buku perpustakaan Anda.'}
-                    </p>
-                    <div class="eg-notif-item-time">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span>${timeStr}</span>
-                    </div>
-                </div>
-                    ${isUnread ? '<span class="eg-notif-item-dot" title="Notifikasi baru"></span>' : ''}
-            </a>
-        `;
-        }).join('');
+            // ID hanya diterima jika berupa angka positif.
+            const notifId = /^\d+$/.test(String(n.id ?? '')) ?
+                String(n.id) :
+                '';
+
+            const link = document.createElement('a');
+            link.href = targetUrl;
+            link.className =
+                `eg-notif-item status-${cat.key} ${isUnread ? 'unread' : 'is-read'}`;
+            link.dataset.notifId = notifId;
+
+            const iconContainer = document.createElement('div');
+            iconContainer.className = 'eg-notif-item-icon';
+
+            // SVG berasal dari NOTIF_ICONS yang statis di dalam file ini,
+            // bukan dari data API.
+            const iconWrapper = document.createElement('span');
+            iconWrapper.innerHTML =
+                NOTIF_ICONS[cat.key] || NOTIF_ICONS.disetujui;
+            iconContainer.appendChild(iconWrapper);
+
+            const content = document.createElement('div');
+            content.className = 'eg-notif-item-content';
+
+            const titleContainer = document.createElement('div');
+            titleContainer.className = 'eg-notif-item-title';
+
+            const title = document.createElement('span');
+            title.textContent = String(n.title || cat.title);
+
+            titleContainer.appendChild(title);
+
+            const description = document.createElement('p');
+            description.className = 'eg-notif-item-desc';
+            description.textContent = String(
+                n.message || 'Pembaruan status reservasi buku perpustakaan Anda.'
+            );
+
+            const timeContainer = document.createElement('div');
+            timeContainer.className = 'eg-notif-item-time';
+
+            const timeText = document.createElement('span');
+            timeText.textContent = timeStr;
+
+            timeContainer.appendChild(timeText);
+            content.append(titleContainer, description, timeContainer);
+
+            link.append(iconContainer, content);
+
+            if (isUnread) {
+                const dot = document.createElement('span');
+                dot.className = 'eg-notif-item-dot';
+                dot.title = 'Notifikasi baru';
+                link.appendChild(dot);
+            }
+
+            listEl.appendChild(link);
+        });
     }
 
     function handleNotificationClick(e, notifId, url) {
@@ -452,10 +486,10 @@
 
         if (badgeCountEl) {
             badgeCountEl.textContent = '0';
-            badgeCountEl.style.display = 'none';
+            badgeCountEl.classList.add('is-hidden');
         }
         if (headerBadgeEl) {
-            headerBadgeEl.style.display = 'none';
+            headerBadgeEl.classList.add('is-hidden');
         }
 
         document.querySelectorAll('.eg-notif-item.unread').forEach(el => {
@@ -480,9 +514,7 @@
     // ── Mobile Drawer Toggle ─────────────────────────────────────────────────────
     function toggleEgMobileNav() {
         const drawer = document.getElementById('egMobileDrawer');
-        if (drawer) {
-            drawer.style.display = drawer.style.display === 'none' ? 'flex' : 'none';
-        }
+        drawer?.classList.toggle('is-open');
     }
 
     // ── Init Notifications on Load & Periodic Polling (Realtime Sync) ───────────────
@@ -497,7 +529,43 @@
             .catch(() => {});
     }
 
+
     document.addEventListener('DOMContentLoaded', () => {
+        const notifBtn = document.getElementById('egNotifBtn');
+        const profileBtn = document.querySelector(
+            '#egProfileDropdown .eg-profile-btn'
+        );
+        const markAllBtn = document.getElementById('btnMarkAllRead');
+        const mobileBtn = document.getElementById('egMobileNavBtn');
+        const notifList = document.getElementById('egNotifList');
+
+        notifBtn?.addEventListener('click', handleEgNotifClick);
+        profileBtn?.addEventListener('click', toggleEgProfileDropdown);
+        markAllBtn?.addEventListener('click', markAllNotificationsAsRead);
+        mobileBtn?.addEventListener('click', toggleEgMobileNav);
+
+        // Delegasi event untuk item notifikasi yang dibuat secara dinamis.
+        notifList?.addEventListener('click', event => {
+            const link = event.target.closest('a.eg-notif-item');
+
+            if (!link || !notifList.contains(link)) return;
+
+            const notifId = link.dataset.notifId;
+
+            if (!notifId || !/^\d+$/.test(notifId)) return;
+
+            fetch(`/api/notifications/${encodeURIComponent(notifId)}/read`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                        ?.content || '',
+                    'Accept': 'application/json'
+                }
+            }).catch(error => {
+                console.error('Gagal menandai notifikasi dibaca:', error);
+            });
+        });
+
         pollUserNotifications();
 
         @auth
@@ -507,6 +575,6 @@
                     pollUserNotifications();
                 });
         }
-        @endauth
+    @endauth
     });
 </script>

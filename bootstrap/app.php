@@ -31,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin'     => \App\Http\Middleware\AdminMiddleware::class,
             'role.user' => \App\Http\Middleware\UserMiddleware::class,
+            'member.only' => \App\Http\Middleware\MemberOnlyMiddleware::class,
         ]);
     })
 

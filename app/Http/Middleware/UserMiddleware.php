@@ -9,27 +9,28 @@ use Symfony\Component\HttpFoundation\Response;
 
 class UserMiddleware
 {
-
     public function handle(Request $request, Closure $next): Response
     {
         if (!Auth::check()) {
-            return redirect('/login');
+            return redirect()->route('login');
         }
 
-        $user = Auth::user();
-        $role = $user->role;
+        $role = Auth::user()->role;
 
-        if ($role !== 'member' && $role !== 'admin') {
+        // Area User hanya untuk Member dan Guest.
+        if (!in_array($role, ['member', 'guest'], true)) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Akun Anda belum disetujui sebagai member.'
+                    'message' => 'Anda tidak memiliki akses ke area pengguna.',
                 ], 403);
             }
 
-            return redirect('/catalog')->with(
-                'error',
-                'Akun Anda belum disetujui sebagai member.'
-            );
+            if ($role === 'admin') {
+                return redirect()->route('dashboard')
+                    ->with('error', 'Admin tidak dapat mengakses area Member.');
+            }
+
+            abort(403, 'Akses ditolak.');
         }
 
         return $next($request);
