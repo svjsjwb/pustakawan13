@@ -44,7 +44,7 @@ class SecurityHeaders
         if (!$response->headers->has('Content-Security-Policy')) {
             $enforcedDirectives = [
                 "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:",
-                "form-action 'self'",
+                "form-action 'self' https://accounts.google.com",
                 "img-src 'self' data: blob: https:",
                 "font-src 'self' https: data:",
                 "frame-ancestors 'self'",
@@ -91,7 +91,7 @@ class SecurityHeaders
         $reportOnlyCsp = implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
-            "form-action 'self'",
+            "form-action 'self' https://accounts.google.com",
             "object-src 'none'",
             "frame-ancestors 'self'",
             "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://npmcdn.com{$viteScriptSources}",
