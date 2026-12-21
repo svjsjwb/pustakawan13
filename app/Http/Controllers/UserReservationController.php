@@ -55,38 +55,37 @@ class UserReservationController extends Controller
                 ->orderByDesc('created_at')
                 ->get();
 
-            // Hitungan status untuk tab / badge
-            $allRes = Reservation::where('member_id', $member->id)->get();
+            // Hitungan status untuk tab / badge menggunakan agregasi SQL.
+            // Menghindari mengambil seluruh model reservasi hanya untuk menghitung jumlahnya.
+            $counts = Reservation::where('member_id', $member->id)
+                ->selectRaw(
+                    'COUNT(*) as semua,
+                    COALESCE(SUM(CASE WHEN status IN (?, ?, ?) THEN 1 ELSE 0 END), 0) as aktif,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as menunggu,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as disetujui,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as siap_diambil,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as ditolak,
+                    COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as dibatalkan',
+                    [
+                        'menunggu',
+                        'disetujui',
+                        'siap_diambil',
+                        'menunggu',
+                        'disetujui',
+                        'siap_diambil',
+                        'ditolak',
+                        'dibatalkan',
+                    ]
+                )
+                ->first();
 
-            $statusCounts['semua'] = $allRes->count();
-
-            $statusCounts['aktif'] = $allRes
-                ->whereIn('status', [
-                    'menunggu',
-                    'disetujui',
-                    'siap_diambil'
-                ])
-                ->count();
-
-            $statusCounts['menunggu'] = $allRes
-                ->where('status', 'menunggu')
-                ->count();
-
-            $statusCounts['disetujui'] = $allRes
-                ->where('status', 'disetujui')
-                ->count();
-
-            $statusCounts['siap_diambil'] = $allRes
-                ->where('status', 'siap_diambil')
-                ->count();
-
-            $statusCounts['ditolak'] = $allRes
-                ->where('status', 'ditolak')
-                ->count();
-
-            $statusCounts['dibatalkan'] = $allRes
-                ->where('status', 'dibatalkan')
-                ->count();
+            $statusCounts['semua'] = (int) $counts->semua;
+            $statusCounts['aktif'] = (int) $counts->aktif;
+            $statusCounts['menunggu'] = (int) $counts->menunggu;
+            $statusCounts['disetujui'] = (int) $counts->disetujui;
+            $statusCounts['siap_diambil'] = (int) $counts->siap_diambil;
+            $statusCounts['ditolak'] = (int) $counts->ditolak;
+            $statusCounts['dibatalkan'] = (int) $counts->dibatalkan;
         }
 
         return view(
@@ -376,73 +375,4 @@ class UserReservationController extends Controller
             );
     }
 
-    /**
-     * Endpoint polling status reservasi user untuk pembaruan realtime
-     */
-    public function statusFeed()
-    {
-        // Jalankan auto-cancel on-demand jika ada reservasi melewati batas waktu 3 hari
-        ReservationCancellationService::cancelExpiredReservations();
-
-        $user = Auth::user();
-        $member = $user->member;
-
-        if (!$member) {
-            return response()->json([
-                'success' => true,
-                'counts' => [
-                    'aktif' => 0,
-                    'menunggu' => 0,
-                    'siap_diambil' => 0
-                ],
-                'reservations' => []
-            ]);
-        }
-
-        $allRes = Reservation::where(
-            'member_id',
-            $member->id
-        )->get();
-
-        $counts = [
-            'aktif' => $allRes
-                ->whereIn('status', [
-                    'menunggu',
-                    'disetujui',
-                    'siap_diambil'
-                ])
-                ->count(),
-            'menunggu' => $allRes
-                ->where('status', 'menunggu')
-                ->count(),
-            'disetujui' => $allRes
-                ->where('status', 'disetujui')
-                ->count(),
-            'siap_diambil' => $allRes
-                ->where('status', 'siap_diambil')
-                ->count(),
-            'ditolak' => $allRes
-                ->where('status', 'ditolak')
-                ->count(),
-        ];
-
-        $reservations = $allRes->map(function ($r) {
-            return [
-                'id' => $r->id,
-                'status' => strtolower($r->status),
-                'status_label' => $r->display_status,
-                'cancellation_requested_at' => $r->cancellation_requested_at?->toISOString(),
-                'rejection_reason' => $r->rejection_reason,
-                'updated_at' => $r->updated_at
-                    ? $r->updated_at->toISOString()
-                    : null,
-            ];
-        });
-
-        return response()->json([
-            'success' => true,
-            'counts' => $counts,
-            'reservations' => $reservations,
-        ]);
-    }
 }

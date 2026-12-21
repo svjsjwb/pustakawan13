@@ -1596,6 +1596,42 @@ body {
     color: var(--text-muted);
 }
 
+
+/* =========================================
+   USER NAVBAR - CSP INLINE STYLE REPLACEMENT
+========================================= */
+
+/* Badge notifikasi */
+.eg-notif-badge.is-hidden,
+.eg-notif-header-badge.is-hidden {
+    display: none !important;
+}
+
+/* Form logout */
+.eg-logout-form {
+    margin: 0;
+}
+
+/* Tombol hamburger */
+.eg-mobile-nav-btn {
+    padding: 8px;
+    display: none;
+}
+
+/* Mobile drawer */
+.eg-mobile-drawer {
+    display: none;
+    padding: 16px 24px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-direction: column;
+    gap: 8px;
+}
+
+.eg-mobile-drawer.is-open {
+    display: flex;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
     .eg-stats-grid {

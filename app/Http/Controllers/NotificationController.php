@@ -114,7 +114,7 @@ class NotificationController extends Controller
                 parse_url($returnUrl, PHP_URL_HOST) !== $request->getHost()
                 || parse_url($returnUrl, PHP_URL_PATH) === '/notifications'
             ) {
-                $returnUrl = route('user.home');
+                $returnUrl = route('user.dashboard');
             }
         }
 

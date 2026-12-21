@@ -79,19 +79,32 @@ class BookController extends Controller
      */
     private function findBookCopyPosition(int $shelfId): ?array
     {
+        $occupiedPositions = BookCopy::query()
+            ->where('shelf_id', $shelfId)
+            ->get(['section', 'side', 'row', 'column'])
+            ->mapWithKeys(function (BookCopy $copy) {
+                $key = implode('|', [
+                    $copy->section,
+                    $copy->side,
+                    $copy->row,
+                    $copy->column,
+                ]);
+
+                return [$key => true];
+            });
+
         foreach ([1, 2] as $section) {
             foreach (['front', 'back'] as $side) {
                 foreach (range(1, 3) as $row) {
                     foreach (range(1, 30) as $column) {
-                        $exists = BookCopy::query()
-                            ->where('shelf_id', $shelfId)
-                            ->where('section', $section)
-                            ->where('side', $side)
-                            ->where('row', $row)
-                            ->where('column', $column)
-                            ->exists();
+                        $key = implode('|', [
+                            $section,
+                            $side,
+                            $row,
+                            $column,
+                        ]);
 
-                        if (!$exists) {
+                        if (!$occupiedPositions->has($key)) {
                             return [
                                 'section' => $section,
                                 'side' => $side,

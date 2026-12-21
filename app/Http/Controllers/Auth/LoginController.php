@@ -56,7 +56,7 @@ class LoginController extends Controller
                 return redirect('/dashboard');
             } else {
                 $user->syncToMember();
-                return redirect('/home');
+                return redirect()->route('user.dashboard');
             }
         }
 
@@ -90,6 +90,6 @@ class LoginController extends Controller
             return redirect('/dashboard');
         }
 
-        return redirect('/home');
+        return redirect()->route('user.dashboard');
     }
 }

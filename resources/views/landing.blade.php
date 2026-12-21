@@ -23,7 +23,7 @@
     <link rel="stylesheet"
         href="{{ asset('css/register.css') }}?v={{ file_exists(public_path('css/register.css')) ? filemtime(public_path('css/register.css')) : '1.0' }}">
 
-    <style>
+    <style nonce="{{ $cspNonce }}">
         /* ============================================================
            CANVA PRESENTATION SEAMLESS STAGE ARCHITECTURE
            ============================================================ */
@@ -235,7 +235,7 @@
 
     <script src="{{ asset('js/gsap.min.js') }}"></script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         /* ── LANDING: Entrance + Direct Redirect to /login ── */
         (function() {
             'use strict';
@@ -329,7 +329,7 @@
             // AUTO REDIRECT TO LOGIN (cross-document transition ditangani CSS)
             window.setTimeout(function() {
                 window.location.replace("{{ route('login') }}");
-            }, 2500);
+            }, 1500);
 
         })();
     </script>

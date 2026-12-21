@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="{{ asset('css/activity-popup.css') }}?v={{ file_exists(public_path('css/activity-popup.css')) ? filemtime(public_path('css/activity-popup.css')) : '1.0' }}">
 
     {{-- Anti-flash dark mode & layout density initializer --}}
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function() {
             var dbTheme = @json(Auth::check() ? Auth::user()->theme ?? null : null);
             var storedTheme = localStorage.getItem('lib_theme');
@@ -134,7 +134,7 @@
     <script src="{{ asset('js/app.js') }}"></script>
     @vite(['resources/js/echo.js'])
     <script src="{{ asset('js/guest-approval.js') }}?v={{ file_exists(public_path('js/guest-approval.js')) ? filemtime(public_path('js/guest-approval.js')) : '1.0' }}"></script>
-    <script>
+    <script nonce="{{ $cspNonce }}">
         // ── Auto-hide flash ───────────────────────────────────────
         setTimeout(() => {
             document.getElementById('ulFlashSuccess')?.remove();
@@ -189,9 +189,9 @@
     </script>
 
     @if (session('cancellation_request_pending'))
-        <script>window.setTimeout(() => window.showToast('Permintaan pembatalan telah dikirim dan menunggu persetujuan admin.', 'warning'), 0);</script>
+        <script nonce="{{ $cspNonce }}">window.setTimeout(() => window.showToast('Permintaan pembatalan telah dikirim dan menunggu persetujuan admin.', 'warning'), 0);</script>
     @elseif (session('reservation_cancelled'))
-        <script>window.setTimeout(() => window.showToast('Reservasi berhasil dibatalkan.', 'success'), 0);</script>
+        <script nonce="{{ $cspNonce }}">window.setTimeout(() => window.showToast('Reservasi berhasil dibatalkan.', 'success'), 0);</script>
     @endif
 
     @stack('scripts')

@@ -524,6 +524,10 @@
                                             @if ($borrowing->detail?->book)
                                                 <span>
                                                     {{ $borrowing->detail->book->title ?? '-' }}
+                                                    @if ($borrowing->detail?->bookCopy?->copy)
+                                                        - Eksemplar ke
+                                                        {{ preg_replace('/^c\./', '', $borrowing->detail->bookCopy->copy) }}
+                                                    @endif
                                                 </span>
                                             @else
                                                 -

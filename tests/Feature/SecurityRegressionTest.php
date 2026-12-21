@@ -47,7 +47,7 @@ class SecurityRegressionTest extends TestCase
     {
         $member = $this->makeUser('member');
 
-        $this->actingAs($member)->get('/books')->assertRedirect('/home');
+        $this->actingAs($member)->get('/books')->assertRedirect('/user/dashboard');
     }
 
     public function test_unapproved_guest_role_is_rejected_from_member_routes(): void

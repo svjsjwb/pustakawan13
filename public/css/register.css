@@ -952,7 +952,7 @@ body {
 
 .google-button {
     display: flex;
-
+    cursor: pointer;
     align-items: center;
     justify-content: center;
 
@@ -1108,6 +1108,91 @@ body {
 
 
 /* =========================================================
+   GOOGLE REGISTER - TURNSTILE CAPTCHA MODAL
+========================================================= */
+
+.captcha-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.captcha-modal.active {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.captcha-box {
+    position: relative;
+    width: min(100%, 420px);
+    padding: 32px 24px;
+
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+    text-align: center;
+}
+
+.captcha-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+
+    border: none;
+    background: transparent;
+    color: #64748b;
+
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.captcha-title {
+    margin: 0 0 8px;
+    color: #102f32;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.captcha-subtitle {
+    margin: 0 0 22px;
+    color: #718082;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#googleTurnstileWidget {
+    display: flex;
+    justify-content: center;
+    min-height: 65px;
+}
+
+.captcha-status {
+    margin: 12px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.captcha-status.is-error {
+    color: #dc2626;
+}
+
+
+/* =========================================================
    RESPONSIVE
 ========================================================= */
 
@@ -1238,3 +1323,4 @@ body {
         transform: translateY(0);
     }
 }
+

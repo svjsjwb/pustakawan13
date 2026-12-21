@@ -9,49 +9,41 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
 {
-    /**
-     * Handle an incoming request.
-     * Hanya mengizinkan user dengan role 'admin'.
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        /*
-        |--------------------------------------------------------------------------
-        | WAJIB LOGIN
-        |--------------------------------------------------------------------------
-        */
-
         if (!Auth::check()) {
-            return redirect('/login')
-                ->withHeaders([
-                    'Cache-Control' => 'private, no-store, no-cache, must-revalidate, max-age=0',
-                    'Pragma'        => 'no-cache',
-                    'Expires'       => '0',
-                ]);
+            return redirect()->route('login');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | WAJIB ADMIN
-        |--------------------------------------------------------------------------
-        */
+        $role = Auth::user()->role;
 
-        if (Auth::user()->role !== 'admin') {
-            return redirect('/home')->with(
-                'error',
-                'Anda tidak memiliki akses ke halaman admin.'
-            );
+        if ($role !== 'admin') {
+            if (
+                $request->expectsJson() ||
+                !in_array($request->method(), ['GET', 'HEAD'], true)
+            ) {
+                return response()->json([
+                    'message' => 'Forbidden.',
+                ], 403);
+            }
+
+            $destination = match ($request->path()) {
+                'catalog' => 'user.catalog',
+                'borrowings' => 'user.loans',
+                'reservations' => 'user.reservations',
+                'dashboard' => 'user.dashboard',
+                default => 'user.dashboard',
+            };
+
+            return redirect()->route($destination);
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | LANJUTKAN REQUEST + JANGAN CACHE HALAMAN ADMIN
-        |--------------------------------------------------------------------------
-        */
 
         $response = $next($request);
 
-        $response->headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+        $response->headers->set(
+            'Cache-Control',
+            'private, no-store, no-cache, must-revalidate, max-age=0'
+        );
         $response->headers->set('Pragma', 'no-cache');
         $response->headers->set('Expires', '0');
 

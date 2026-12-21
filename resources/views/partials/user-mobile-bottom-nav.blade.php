@@ -1,12 +1,12 @@
 @php
-    $mobileNavHome = request()->routeIs('user.home', 'user.search', 'dashboard');
-    $mobileNavCatalog = request()->routeIs('user.catalog*', 'catalog');
-    $mobileNavLoans = request()->routeIs('user.loans*', 'user.borrowings', 'pinjam', 'borrowings.index', 'borrowings.extend');
-    $mobileNavReservations = request()->routeIs('user.reservations*', 'reservations.index');
-    $mobileNavHistory = request()->routeIs('user.history', 'history');
+    $mobileNavHome = request()->routeIs('user.dashboard', 'user.search');
+    $mobileNavCatalog = request()->routeIs('user.catalog*');
+    $mobileNavLoans = request()->routeIs('user.loans*');
+    $mobileNavReservations = request()->routeIs('user.reservations*');
+    $mobileNavHistory = request()->routeIs('user.history');
 @endphp
 <nav class="user-mobile-bottom-nav" aria-label="Navigasi utama">
-    <a href="{{ route('user.home') }}" @class(['is-active' => $mobileNavHome]) @if($mobileNavHome) aria-current="page" @endif>
+    <a href="{{ route('user.dashboard') }}" @class(['is-active' => $mobileNavHome]) @if($mobileNavHome) aria-current="page" @endif>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Beranda</span><i></i>
     </a>
     <a href="{{ route('user.catalog') }}" @class(['is-active' => $mobileNavCatalog]) @if($mobileNavCatalog) aria-current="page" @endif>
