@@ -193,10 +193,9 @@ class ActivityController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $borrowings = Borrowing::with([
+        $borrowings = Borrowing::with(
             'member',
-            'details.book',
-        ])
+        )
             ->latest()
             ->take(100)
             ->get();

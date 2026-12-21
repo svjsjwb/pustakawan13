@@ -46,8 +46,12 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     // Proses login (email + password → redirect berdasarkan role)
+    $loginThrottle = app()->environment(['local', 'test'])
+        ? 'throttle:1000,1'
+        : 'throttle:5,1';
+
     Route::post('/login', [LoginController::class, 'login'])
-        ->middleware('throttle:5,1')
+        ->middleware($loginThrottle)
         ->name('login.store');
 
     // Lupa password dengan OTP email
@@ -353,4 +357,4 @@ if (app()->environment('local')) {
             return (new \App\Mail\BorrowingReturnedMail($borrowing))->render();
         });
     });
-}
+};

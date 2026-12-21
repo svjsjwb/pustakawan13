@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        if (app()->environment('local')) {
+        if (app()->environment('local') && config('app.debug')) {
             DB::listen(function ($query) {
                 logger()->debug('DATABASE QUERY', [
                     'url' => request()->fullUrl(),
